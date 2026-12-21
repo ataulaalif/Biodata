@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b5c57">
+<meta name="theme-color" content="#1d2b3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="বায়োডাটা">
 <title>অন-স্পট বায়োডাটা</title>
@@ -13,260 +13,339 @@
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--bg:#f1f2f4;--card:#ffffff;--tx:#13161b;--mut:#5b6370;--bd:#d9dde3;--ac:#f2a516;--ac-tx:#1a1305;--ac-ink:#8a5200;--soft:#fbf1dc;--hov:#f5f6f8;--rec:#d6402a;--warn:#8a5200;--ring:rgba(242,165,22,.28);--sh:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);--sh-hi:0 6px 22px rgba(16,24,40,.12);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0e11;--card:#16191e;--tx:#f2f4f6;--mut:#a4adb9;--bd:#2c323b;--ac:#f5b21f;--ac-tx:#1a1305;--ac-ink:#f5b21f;--soft:#222831;--hov:#1d2128;--rec:#ff6b4f;--warn:#ffc45c;--ring:rgba(245,178,31,.30);--sh:0 1px 2px rgba(0,0,0,.4);--sh-hi:0 8px 28px rgba(0,0,0,.5);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0c0e11;--card:#16191e;--tx:#f2f4f6;--mut:#a4adb9;--bd:#2c323b;--ac:#f5b21f;--ac-tx:#1a1305;--ac-ink:#f5b21f;--soft:#222831;--hov:#1d2128;--rec:#ff6b4f;--warn:#ffc45c;--ring:rgba(245,178,31,.30);color-scheme:dark}
+:root{
+  --bg:#f0f2f5;--card:#ffffff;--tx:#14202e;--mut:#5f6b7a;--bd:#dde2ea;
+  --ac:#e8a317;--ac-tx:#1a1305;--ac-ink:#8a5200;--soft:#fbf1dc;--hov:#f5f7fa;
+  --rec:#c93b2a;--ok:#1f8a5b;--warn:#8a5200;--ring:rgba(232,163,23,.28);
+  --head:#1d2b3a;--head-tx:#f3f5f8;
+  --sh:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.06);
+  --sh-hi:0 10px 30px rgba(16,24,40,.18);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1117;--card:#151c25;--tx:#eef2f6;--mut:#9aa6b5;--bd:#26313e;
+    --ac:#f2b230;--ac-ink:#f2b230;--soft:#222a33;--hov:#1b2430;
+    --rec:#ff6b56;--ok:#3fbf85;--warn:#ffc45c;--ring:rgba(242,178,48,.3);
+    --head:#0a1018;--head-tx:#eef2f6;
+    --sh:0 1px 2px rgba(0,0,0,.35);--sh-hi:0 12px 34px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri",system-ui,-apple-system,"Noto Sans Bengali",sans-serif;font-size:16px;line-height:1.55;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
-.top{background:var(--card);border-bottom:1px solid var(--bd);padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 14px;position:sticky;top:0;z-index:15}
-.top .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.top h1{font-size:22px;font-weight:700;margin:0;line-height:1.25;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
-.top h1::before{content:"";width:10px;height:22px;border-radius:3px;background:var(--ac);flex:0 0 auto}
-.top .sub{margin:4px 0 0 20px;font-size:14px;color:var(--mut)}
-.top .who{margin:2px 0 0 20px;font-size:13px;color:var(--mut)}
-main{max-width:600px;margin:0 auto;padding:14px 14px 0}
-.view{display:none}.view.on{display:block;animation:rise .28s ease both}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri",system-ui,-apple-system,"Noto Sans Bengali",sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--head);color:var(--head-tx);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.menu-btn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--head-tx);display:grid;place-items:center;flex:0 0 auto;padding:0}
+.menu-btn:hover{background:rgba(255,255,255,.16)}
+.menu-btn svg{width:22px;height:22px}
+.brand{min-width:0;flex:1}
+.brand h1{margin:0;font-size:18px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{margin:2px 0 0;font-size:12.5px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who-chip{font-size:12px;background:var(--ac);color:var(--ac-tx);padding:5px 10px;border-radius:999px;font-weight:700;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+.scrim{position:fixed;inset:0;background:rgba(5,10,16,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);background:var(--card);box-shadow:var(--sh-hi);transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);z-index:50;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.drawer.open{transform:none}
+.dr-head{padding:6px 8px 16px;border-bottom:1px solid var(--bd);margin-bottom:10px}
+.dr-head b{display:block;font-size:17px}
+.dr-head span{font-size:13px;color:var(--mut)}
+.dr-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.dr-nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:var(--tx);min-height:50px;padding:10px 12px;border-radius:12px;font-size:16px;font-weight:500}
+.dr-nav button:hover{background:var(--hov)}
+.dr-nav button.on{background:var(--soft);color:var(--ac-ink);font-weight:700}
+.dr-nav button svg{width:20px;height:20px;flex:0 0 auto;opacity:.85}
+.dr-nav .out{margin-top:auto;color:var(--rec)}
+.dr-dev{font-size:12px;color:var(--mut);padding:12px 8px 0;border-top:1px solid var(--bd);margin-top:10px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px calc(140px + env(safe-area-inset-bottom,0px))}
+.view{display:none}
+.view.on{display:block;animation:rise .28s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.sheet{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
-.sheet h2{font-size:17px;font-weight:700;margin:0 0 14px}
-fieldset.group{border:0;padding:0;margin:0 0 18px;min-width:0}
-legend{font-size:14px;font-weight:700;color:var(--tx);padding:0;margin-bottom:10px;display:flex;align-items:center;gap:8px}
-legend::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--ac)}
-.f{margin-bottom:14px;transition:transform .2s}
-.f:focus-within{transform:translateX(2px)}
-label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px;font-weight:500;transition:color .18s}
-.f:focus-within>label{color:var(--ac-ink)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2{font-size:17px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--ac)}
+.f{margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:0 0 6px;font-weight:500}
 label em{font-style:normal;color:var(--rec)}
 input,select,textarea{width:100%;min-height:52px;font:inherit;font-size:17px;padding:10px 14px;border:1.5px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);appearance:none;-webkit-appearance:none;transition:border-color .18s,box-shadow .18s,background-color .18s}
 input:hover,select:hover{border-color:var(--mut)}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);background:var(--card);box-shadow:0 0 0 4px var(--ring)}
+input:focus,select:focus{outline:none;border-color:var(--ac);background:var(--card);box-shadow:0 0 0 4px var(--ring)}
+input.bad{border-color:var(--rec)}
+input.good{border-color:var(--ok)}
 input::placeholder{color:var(--mut);opacity:.7}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 21px) 24px,calc(100% - 16px) 24px;background-size:5px 5px;background-repeat:no-repeat;padding-right:38px;cursor:pointer}
 .row{display:flex;gap:8px;align-items:stretch}
 .row input{flex:1;min-width:0}
-.mic{flex:0 0 52px;width:52px;min-height:52px;border-radius:14px;border:1.5px solid var(--bd);background:var(--bg);color:var(--mut);display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s,border-color .18s,color .18s,transform .12s,box-shadow .18s}
+.mic{flex:0 0 52px;width:52px;min-height:52px;border-radius:14px;border:1.5px solid var(--bd);background:var(--bg);color:var(--mut);display:grid;place-items:center;padding:0;transition:background-color .18s,border-color .18s,color .18s,transform .12s}
 .mic:hover{color:var(--ac-ink);border-color:var(--ac);background:var(--soft)}
 .mic:active{transform:scale(.94)}
 .mic.on{background:var(--rec);border-color:var(--rec);color:#fff;animation:pulse 1.2s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(214,64,42,.45)}50%{box-shadow:0 0 0 9px rgba(214,64,42,0)}}
-:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-button{font:inherit;font-size:16px;min-height:48px;padding:10px 18px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s,border-color .18s,color .18s,transform .12s,box-shadow .18s,filter .18s;font-weight:500}
-button:hover{border-color:var(--mut);background:var(--hov)}
-button:active{transform:scale(.97)}
-button:disabled{opacity:.6}
-button.pri{background:var(--ac);color:var(--ac-tx);border-color:var(--ac);font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.12)}
-button.pri:hover{background:var(--ac);filter:brightness(1.06);box-shadow:var(--sh-hi);transform:translateY(-1px)}
-button.pri:active{transform:translateY(1px) scale(.98);box-shadow:none}
-button.ghost{background:transparent}
-button.ghost:hover{color:var(--ac-ink);border-color:var(--ac);background:var(--soft)}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
-.btns button{flex:1 1 auto}
+.mic svg{width:22px;height:22px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(201,59,42,.45)}50%{box-shadow:0 0 0 9px rgba(201,59,42,0)}}
+.hint{font-size:13px;color:var(--mut);margin:6px 2px 0;min-height:1em}
+.hint.ok{color:var(--ok)}
+.hint.err{color:var(--rec);font-weight:600}
+.hint.warn{color:var(--warn)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px;background:var(--soft);border-color:transparent;color:var(--ac-ink)}
-.chip:hover{background:var(--ac);color:var(--ac-tx);border-color:var(--ac)}
-.msg{font-size:14px;color:var(--mut);margin:6px 0 0}
-.msg:empty{display:none}
-.msg.warn{color:var(--warn);font-weight:500}
+.chip{min-height:38px;padding:6px 13px;border-radius:999px;font-size:14.5px;background:var(--soft);border:1px solid transparent;color:var(--ac-ink)}
+.chip:hover{background:var(--ac);color:var(--ac-tx)}
+.note{font-size:13.5px;color:var(--mut);margin:4px 2px 0}
+button.btn{min-height:50px;padding:10px 18px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font-weight:500;font-size:16px;transition:background-color .18s,border-color .18s,transform .12s}
+button.btn:hover{border-color:var(--mut);background:var(--hov)}
+button.btn:active{transform:scale(.97)}
+button.btn.pri{background:var(--ac);color:var(--ac-tx);border-color:var(--ac);font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+button.btn.pri:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button.btn.ghost{background:transparent}
+button.btn.danger{color:var(--rec)}
+button.btn.block{width:100%}
+button:disabled{opacity:.6}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.msg{font-size:14px;color:var(--mut);margin:8px 2px 0}
 .msg.err{color:var(--rec);font-weight:600}
-.editbar{display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);color:var(--tx);box-shadow:inset 4px 0 0 var(--ac);padding:12px 14px;border-radius:14px;margin-bottom:12px;font-size:15px;font-weight:500}
+.msg.ok{color:var(--ok);font-weight:600}
+.sync{font-size:13px;color:var(--mut);margin:0 2px 10px;min-height:1em}
+.sync.warn{color:var(--warn)}
+.editbar{display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);box-shadow:inset 4px 0 0 var(--ac);padding:12px 14px;border-radius:14px;margin-bottom:14px;font-size:15px;font-weight:500}
 .editbar.on{display:flex;animation:rise .25s ease both}
-.editbar button{min-height:40px;padding:6px 12px}
-.savebar{position:fixed;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-top:1px solid var(--bd);padding:10px 14px;display:flex;gap:10px;z-index:10;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
-.savebar[hidden]{display:none}
-.savebar #save_btn{flex:1;min-height:56px;font-size:17px;letter-spacing:.01em}
+.editbar button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.dup-box{display:none;background:#fdecea;color:#8a1f12;border-radius:14px;padding:12px 14px;font-size:14.5px;margin-bottom:14px;border:1px solid #f5c2bb}
+.dup-box.on{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dup-box{background:#3a1d19;color:#ffb3a7;border-color:#6b2f26}}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-top:1px solid var(--bd);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
+.savebar .inner{width:100%;max-width:640px;display:flex;gap:10px}
+.savebar #save_btn{flex:1;min-height:56px;font-size:17px}
 .savebar #clear{flex:0 0 auto;min-height:56px}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
-.tabs button{border:0;border-radius:0;background:transparent;min-height:68px;padding:8px 4px;color:var(--mut);font-size:15px;position:relative;font-weight:500}
-.tabs button:hover{background:var(--hov);color:var(--tx);border:0}
-.tabs button:active{transform:none;background:var(--soft)}
-.tabs button.on{color:var(--tx);font-weight:700}
-.tabs button.on::before{content:"";position:absolute;top:0;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:0 0 4px 4px;background:var(--ac)}
-.listen{position:fixed;top:0;left:0;right:0;background:var(--rec);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px;text-align:center;font-weight:600;z-index:30;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;animation:rise .2s ease both}
-.listen::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1s ease-in-out infinite}
-@keyframes blink{50%{opacity:.25}}
-.listen:empty{display:none}
-.listen:hover{filter:brightness(.94)}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translate(-50%,-10px);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:calc(100% - 32px);text-align:center;z-index:40;box-shadow:var(--sh-hi)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
-.stats div{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:12px 4px;text-align:center;transition:transform .18s,border-color .18s,box-shadow .18s;cursor:default}
-.stats div:hover{transform:translateY(-2px);border-color:var(--ac);box-shadow:var(--sh)}
-.stats b{display:block;font-size:24px;color:var(--tx);line-height:1.2;font-variant-numeric:tabular-nums}
-.stats span{font-size:12px;color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:6px}
+.savebar[hidden]{display:none}
+.rec{padding:14px 12px;border-radius:14px;border:1px solid var(--bd);background:var(--card);margin-bottom:10px;box-shadow:var(--sh)}
+.rec .t{font-weight:700;font-size:17px}
+.rec .m{color:var(--mut);font-size:14px}
+.rec .num{font-variant-numeric:tabular-nums;color:var(--tx);opacity:.85;margin-top:2px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts .edt{flex:1;color:var(--ac-ink);border:1.5px solid var(--ac);background:transparent;border-radius:12px;min-height:42px;font-weight:600}
+.acts .edt:hover{background:var(--ac);color:var(--ac-tx)}
+.acts .del{flex:0 0 auto;color:var(--rec);min-width:48px;min-height:42px;border-radius:12px;border:1.5px solid var(--bd);background:transparent}
+.acts .del:hover{background:var(--rec);border-color:var(--rec);color:#fff}
+.empty{color:var(--mut);text-align:center;padding:36px 10px;margin:0;font-size:15px}
+.empty b{display:block;font-size:17px;color:var(--tx);margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
+.stat{background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut)}
+.bar{height:8px;border-radius:999px;background:var(--bd);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:999px;transition:width .5s}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
 th,td{padding:10px 6px;border-bottom:1px solid var(--bd);text-align:left}
 th{color:var(--mut);font-weight:500}
 td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 tr:hover td{background:var(--hov)}
-.rec{padding:14px 10px;margin:0 -10px;border-radius:14px;border-bottom:1px solid var(--bd);transition:background-color .18s}
-.rec:last-child{border-bottom:0}
-.rec:hover{background:var(--hov)}
-.rec .t{font-weight:700;font-size:17px}
-.rec .m{color:var(--mut);font-size:14px}
-.rec .num{font-variant-numeric:tabular-nums;color:var(--tx);opacity:.8}
-.acts{display:flex;gap:8px;margin-top:10px}
-.acts .edt{flex:1;color:var(--ac-ink);border-color:var(--ac);background:transparent}
-.acts .edt:hover{background:var(--ac);color:var(--ac-tx)}
-.acts .del{flex:0 0 auto;color:var(--rec);min-width:48px}
-.acts .del:hover{background:var(--rec);border-color:var(--rec);color:#fff}
-.empty{color:var(--mut);text-align:center;padding:32px 8px;margin:0}
-.sub{color:var(--mut)}
-#q_res .msg{margin-top:12px}
-.linkbtn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--ac);color:var(--ac-tx);font-weight:700;text-decoration:none;margin:0 0 10px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
-.linkbtn:hover{filter:brightness(1.06);transform:translateY(-1px)}
-@media (min-width:600px){.tabs{left:50%;transform:translateX(-50%);width:600px;border-left:1px solid var(--bd);border-right:1px solid var(--bd)}.savebar{left:50%;transform:translateX(-50%);width:600px}.top{padding-left:max(18px,calc(50% - 300px + 18px))}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h3.tb{font-size:15px;margin:18px 0 4px}
+.login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+.login-brand{text-align:center;margin-bottom:18px}
+.login-brand .logo{width:64px;height:64px;border-radius:20px;background:var(--ac);display:grid;place-items:center;margin:0 auto 12px;font-size:30px;box-shadow:0 8px 22px rgba(232,163,23,.35)}
+.login-brand h1{margin:0;font-size:22px}
+.login-brand p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.login-card{width:100%;max-width:420px}
+.dev-foot{margin-top:22px;text-align:center;font-size:13px;color:var(--mut);line-height:1.65}
+.dev-foot b{color:var(--tx)}
+.dev-foot .sig{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--ac-ink);font-weight:700;font-size:12.5px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translate(-50%,-10px);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:calc(100% - 32px);text-align:center;z-index:60;box-shadow:var(--sh-hi)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.listen{position:fixed;top:0;left:0;right:0;background:var(--rec);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px;text-align:center;font-weight:600;z-index:70;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px}
+.listen::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.listen:empty{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (min-width:900px){.wrap{padding-top:22px}}
 </style>
 </head>
 <body>
-
-<header class="top">
-  <div class="hd">
-    <div>
-      <h1 id="ttl">অন-স্পট বায়োডাটা</h1>
-      <p class="sub" id="stl"></p>
-      <p class="who" id="who"></p>
-    </div>
-    <button type="button" id="logout" class="ghost" hidden>লগআউট</button>
+<section id="login" class="login-wrap">
+  <div class="login-brand">
+    <div class="logo">📋</div>
+    <h1>অন-স্পট বায়োডাটা</h1>
+    <p>মোবাইল এন্ট্রি · চাকরি মেলা</p>
   </div>
-</header>
-<div id="part" class="listen" role="status" aria-live="polite"></div>
-<div id="toast" class="toast" role="status"></div>
-
-<main>
-
-<!-- ===== লগইন ও নিবন্ধন ===== -->
-<section id="login" class="sheet">
-  <h2>লগইন</h2>
-  <div class="f"><label for="l_id">স্টাফ আইডি</label><input id="l_id" autocapitalize="characters" autocomplete="username"></div>
-  <div class="f"><label for="l_pw">পাসওয়ার্ড</label><input id="l_pw" type="password" autocomplete="current-password"></div>
-  <button id="l_btn" type="button" class="pri" style="width:100%;margin-top:8px">খুলুন</button>
-  <p id="l_msg" class="msg"></p>
-  <p class="msg" style="margin-top:12px"><a href="#" id="go_reg">প্রথমবার? নতুন নিবন্ধন করুন</a></p>
-  <div id="reg" hidden>
-    <h2 style="margin:14px 0 8px">নতুন নিবন্ধন</h2>
-    <p class="msg">অ্যাডমিন আপনার স্টাফ আইডি তালিকায় যোগ করা থাকতে হবে।</p>
-    <div class="f"><label for="r_id">স্টাফ আইডি</label><input id="r_id" autocapitalize="characters" autocomplete="off"></div>
-    <div class="f"><label for="r_pw">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="r_pw" type="password" autocomplete="new-password"></div>
-    <div class="f"><label for="r_pw2">পাসওয়ার্ড আবার লিখুন</label><input id="r_pw2" type="password" autocomplete="new-password"></div>
-    <button id="r_btn" type="button" class="pri" style="width:100%;margin-top:8px">নিবন্ধন করুন</button>
-    <p id="r_msg" class="msg"></p>
+  <div class="card login-card">
+    <h2>লগইন</h2>
+    <div class="f"><label for="l_id">স্টাফ আইডি</label><input id="l_id" autocapitalize="characters" autocomplete="username"></div>
+    <div class="f"><label for="l_pw">পাসওয়ার্ড</label><input id="l_pw" type="password" autocomplete="current-password"></div>
+    <button id="l_btn" type="button" class="btn pri block">খুলুন</button>
+    <p id="l_msg" class="msg"></p>
+    <p class="msg" style="margin-top:14px;text-align:center"><a href="#" id="go_reg">প্রথমবার? নতুন নিবন্ধন করুন</a></p>
+    <div id="reg" hidden>
+      <h2 style="margin:16px 0 8px">নতুন নিবন্ধন</h2>
+      <p class="note">অ্যাডমিন আপনার স্টাফ আইডি তালিকায় যোগ করা থাকতে হবে।</p>
+      <div class="f" style="margin-top:12px"><label for="r_id">স্টাফ আইডি</label><input id="r_id" autocapitalize="characters" autocomplete="off"></div>
+      <div class="f"><label for="r_pw">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="r_pw" type="password" autocomplete="new-password"></div>
+      <div class="f"><label for="r_pw2">পাসওয়ার্ড আবার লিখুন</label><input id="r_pw2" type="password" autocomplete="new-password"></div>
+      <button id="r_btn" type="button" class="btn pri block">নিবন্ধন করুন</button>
+      <p id="r_msg" class="msg"></p>
+    </div>
+  </div>
+  <div class="dev-foot">
+    <div>ডেভেলপার: <b>মোহাম্মদ আতাউল্লাহ</b> · <b>01815-525106</b></div>
+    <div>চট্টগ্রাম ডিভিশনাল অফিস</div>
+    <span class="sig">অন-স্পট বায়োডাটা · v4</span>
   </div>
 </section>
-
 <div id="app" hidden>
-  <p id="sync_msg" class="msg" style="margin:0 2px 10px"></p>
-
-  <!-- ===== নতুন এন্ট্রি ===== -->
-  <section class="view on" data-view="entry" aria-label="নতুন এন্ট্রি">
-    <div id="editbar" class="editbar"><span>এডিট মোড: বদলে «আপডেট করুন» চাপুন</span><button type="button" id="cancel_edit" class="ghost">বাতিল</button></div>
-    <form id="form" class="sheet" autocomplete="off">
-      <fieldset class="group"><legend>প্রার্থী</legend>
-        <div class="f"><label for="f_name">প্রার্থীর নাম <em>*</em></label>
-          <div class="row"><input id="f_name" enterkeyhint="next" placeholder="পুরো নাম" autocapitalize="off"><button type="button" class="mic" data-f="name" aria-label="নাম বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-          <p id="dup_msg" class="msg warn"></p></div>
-        <div class="f"><label for="f_father">পিতা/স্বামীর নাম</label>
-          <div class="row"><input id="f_father" enterkeyhint="next"><button type="button" class="mic" data-f="father" aria-label="পিতার নাম বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>
-        <div class="f"><label for="f_gender">লিঙ্গ</label>
-          <select id="f_gender"><option value="">নাম দেখে ঠিক হবে</option><option>মহিলা</option><option>পুরুষ</option></select></div>
-      </fieldset>
-
-      <fieldset class="group"><legend>যোগাযোগ</legend>
-        <div class="f"><label for="f_mobile">মোবাইল নম্বর</label>
-          <div class="row"><input id="f_mobile" inputmode="tel" enterkeyhint="next" placeholder="017XXXXXXXX"><button type="button" class="mic" data-f="mobile" aria-label="মোবাইল নম্বর বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-          <p id="mob_msg" class="msg"></p></div>
-      </fieldset>
-
-      <fieldset class="group"><legend>ঠিকানা</legend>
-        <div class="f"><label>ডিভিশন</label><p class="msg" style="margin:0;font-size:16px;color:var(--tx)"><b id="div_lbl"></b></p></div>
-        <div class="f"><label for="f_thana">নিজ থানা</label>
-          <div class="row"><input id="f_thana" enterkeyhint="next"><button type="button" class="mic" data-f="thana" aria-label="থানা বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-          <div id="sug_thana" class="chips"></div></div>
-        <div class="f"><label for="f_district">নিজ জেলা</label>
-          <div class="row"><input id="f_district" enterkeyhint="next"><button type="button" class="mic" data-f="district" aria-label="জেলা বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-          <div id="sug_district" class="chips"></div></div>
-      </fieldset>
-    </form>
-    <p class="sub" style="font-size:14px;margin:0 2px">ভয়েস: মাইক চেপে শুধু ওই ঘরের তথ্যটুকু বলুন। মাইক কাজ না করলে কিবোর্ডের মাইক (🎙) ব্যবহার করুন।</p>
-  </section>
-
-  <!-- ===== নম্বর দিয়ে খোঁজা ===== -->
-  <section class="view" data-view="search" aria-label="নম্বর দিয়ে খোঁজা">
-    <div class="sheet">
-      <h2>মোবাইল নম্বর দিয়ে খুঁজুন</h2>
-      <div class="row"><input id="q_mobile" inputmode="tel" placeholder="নম্বর লিখুন"><button type="button" class="mic" data-f="search" aria-label="নম্বর বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-      <div id="q_res"></div>
+  <header class="topbar">
+    <button type="button" id="menu_btn" class="menu-btn" aria-label="মেনু খুলুন" aria-controls="drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <div class="brand">
+      <h1 id="ttl">অন-স্পট বায়োডাটা</h1>
+      <p id="stl"></p>
     </div>
-  </section>
-
-  <!-- ===== পরিসংখ্যান ও তালিকা ===== -->
-  <section class="view" data-view="list" aria-label="তালিকা">
-    <div class="sheet">
-      <h2>পরিসংখ্যান</h2>
-      <div id="dash"></div>
+    <span id="who_chip" class="who-chip"></span>
+  </header>
+  <aside id="drawer" class="drawer" aria-label="মেনু">
+    <div class="dr-head">
+      <b id="dr_name">স্টাফ</b>
+      <span id="dr_div"></span>
     </div>
-    <div class="sheet">
-      <h2>জমাকৃত তালিকা (<span id="count">০</span>)</h2>
-      <div class="btns">
-        <button type="button" id="cp" class="ghost">মোবাইল কপি</button>
-        <button type="button" id="impbtn" class="ghost">Excel ইমপোর্ট</button>
-        <input type="file" id="imp" accept=".xlsx,.xls" hidden>
-        <button type="button" id="export" class="pri">Excel এক্সপোর্ট</button>
+    <nav class="dr-nav">
+      <button type="button" data-tab="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>নতুন এন্ট্রি</button>
+      <button type="button" data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>মোবাইলে খোঁজ</button>
+      <button type="button" data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>জমাকৃত তালিকা</button>
+      <button type="button" data-tab="summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>সামারি</button>
+      <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14 3h-4l-.6 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2L10 21h4l.6-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>সেটিংস</button>
+      <button type="button" id="logout" class="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>লগআউট</button>
+    </nav>
+    <div class="dr-dev">ডেভেলপার: <b>মোহাম্মদ আতাউল্লাহ</b><br>01815-525106 · চট্টগ্রাম ডিভিশনাল অফিস</div>
+  </aside>
+  <div id="scrim" class="scrim"></div>
+  <main class="wrap">
+    <p id="sync_msg" class="sync"></p>
+    <section class="view on" data-view="entry" aria-label="নতুন এন্ট্রি">
+      <div id="editbar" class="editbar"><span>এডিট মোড: বদলে «আপডেট করুন» চাপুন</span><button type="button" id="cancel_edit">বাতিল</button></div>
+      <div id="dup_box" class="dup-box" role="alert"></div>
+      <form id="form" autocomplete="off" novalidate>
+        <div class="card">
+          <h2>প্রার্থীর তথ্য</h2>
+          <div class="f">
+            <label for="f_name">প্রার্থীর নাম <em>*</em></label>
+            <div class="row"><input id="f_name" enterkeyhint="next" placeholder="পুরো নাম লিখুন" autocapitalize="off"><button type="button" class="mic" data-f="name" aria-label="নাম বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+            <p id="name_hint" class="hint"></p>
+          </div>
+          <div class="f">
+            <label for="f_father">পিতা/স্বামীর নাম</label>
+            <div class="row"><input id="f_father" enterkeyhint="next"><button type="button" class="mic" data-f="father" aria-label="পিতার নাম বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+          </div>
+          <div class="f">
+            <label for="f_gender">লিঙ্গ</label>
+            <select id="f_gender"><option value="">নাম থেকে ঠিক হবে</option><option value="মহিলা">মহিলা</option><option value="পুরুষ">পুরুষ</option></select>
+            <p id="g_hint" class="hint"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>যোগাযোগ</h2>
+          <div class="f">
+            <label for="f_mobile">মোবাইল নম্বর</label>
+            <div class="row"><input id="f_mobile" inputmode="numeric" enterkeyhint="next" placeholder="01815-525106" maxlength="12"><button type="button" class="mic" data-f="mobile" aria-label="মোবাইল নম্বর বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+            <p id="mob_msg" class="hint"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>ঠিকানা</h2>
+          <div class="f">
+            <label>ডিভিশন</label>
+            <p id="div_lbl" class="note" style="font-size:15px;color:var(--tx);font-weight:600;margin:0"></p>
+          </div>
+          <div class="f">
+            <label for="f_thana">নিজ থানা</label>
+            <div class="row"><input id="f_thana" enterkeyhint="next"><button type="button" class="mic" data-f="thana" aria-label="থানা বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+            <div id="sug_thana" class="chips"></div>
+          </div>
+          <div class="f">
+            <label for="f_district">নিজ জেলা</label>
+            <div class="row"><input id="f_district" enterkeyhint="done"><button type="button" class="mic" data-f="district" aria-label="জেলা বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+            <div id="sug_district" class="chips"></div>
+          </div>
+        </div>
+      </form>
+      <p class="note" style="margin:0 4px 6px">ভয়েস: মাইক চেপে শুধু ওই ঘরের তথ্যটুকু বলুন। মাইক কাজ না করলে কিবোর্ডের মাইক (🎙) ব্যবহার করুন।</p>
+    </section>
+    <section class="view" data-view="search" aria-label="মোবাইলে খোঁজ">
+      <div class="card">
+        <h2>মোবাইল নম্বর দিয়ে খুঁজুন</h2>
+        <div class="row"><input id="q_mobile" inputmode="numeric" placeholder="যেমন 01815 বা পুরো নম্বর"><button type="button" class="mic" data-f="search" aria-label="নম্বর বলুন" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+        <div id="q_res" style="margin-top:14px"></div>
       </div>
-      <div class="f"><label for="date">এক্সপোর্টের তারিখ</label><input id="date" type="date"></div>
-      <a id="drive_link" class="linkbtn" target="_blank" rel="noopener" hidden>আমার শিট খুলুন (Excel ডাউনলোড)</a>
-      <div id="rows"></div>
+    </section>
+    <section class="view" data-view="list" aria-label="জমাকৃত তালিকা">
+      <div class="card">
+        <h2>জমাকৃত তালিকা (<span id="count">০</span>)</h2>
+        <div class="btns">
+          <button type="button" id="cp" class="btn ghost">মোবাইল কপি</button>
+          <button type="button" id="impbtn" class="btn ghost">Excel ইমপোর্ট</button>
+          <input type="file" id="imp" accept=".xlsx,.xls" hidden>
+          <button type="button" id="export" class="btn pri">Excel এক্সপোর্ট</button>
+        </div>
+        <div class="f"><label for="date">এক্সপোর্টের তারিখ</label><input id="date" type="date"></div>
+        <a id="drive_link" class="btn pri block" target="_blank" rel="noopener" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin:4px 0 10px">আমার Google শিট খুলুন</a>
+        <div id="rows"></div>
+      </div>
+    </section>
+    <section class="view" data-view="summary" aria-label="সামারি">
+      <div class="card">
+        <h2>সামারি</h2>
+        <div id="sum_box"></div>
+      </div>
+    </section>
+    <section class="view" data-view="settings" aria-label="সেটিংস">
+      <div class="card">
+        <h2>অনুষ্ঠানের শিরোনাম</h2>
+        <div class="f"><label for="t_in">মূল শিরোনাম</label><input id="t_in"></div>
+        <div class="f"><label for="s_in">উপশিরোনাম</label><input id="s_in"></div>
+        <button type="button" id="t_save" class="btn pri">শিরোনাম সেভ করুন</button>
+      </div>
+      <div class="card">
+        <h2>লিঙ্গ শেখানো</h2>
+        <p class="note" style="margin:0 0 12px">আপনি কোনো নামের লিঙ্গ হাতে ঠিক করলে সেটি এই ডিভাইসে মনে থাকে এবং পরের বার নিজে ধরে নেয়। এখান থেকে সব শেখানো তথ্য মুছতে পারবেন।</p>
+        <button type="button" id="learn_reset" class="btn danger">শেখানো তথ্য মুছুন</button>
+      </div>
+      <div class="card">
+        <h2>অ্যাপ সম্পর্কে</h2>
+        <p class="note" style="margin:0;line-height:1.8">অন-স্পট বায়োডাটা · সংস্করণ 4<br>ডেভেলপার: <b style="color:var(--tx)">মোহাম্মদ আতাউল্লাহ</b> · 01815-525106<br>চট্টগ্রাম ডিভিশনাল অফিস</p>
+      </div>
+    </section>
+    <div class="dev-foot">
+      <div>ডেভেলপার: <b>মোহাম্মদ আতাউল্লাহ</b> · <b>01815-525106</b></div>
+      <div>চট্টগ্রাম ডিভিশনাল অফিস</div>
+      <span class="sig">অন-স্পট বায়োডাটা · v4</span>
     </div>
-  </section>
-
-  <!-- ===== সেটিংস ===== -->
-  <section class="view" data-view="settings" aria-label="সেটিংস">
-    <div class="sheet">
-      <h2>অনুষ্ঠানের শিরোনাম</h2>
-      <div class="f"><label for="t_in">মূল শিরোনাম</label><input id="t_in"></div>
-      <div class="f"><label for="s_in">উপশিরোনাম</label><input id="s_in"></div>
-      <button type="button" id="t_save" class="pri">শিরোনাম সেভ করুন</button>
+  </main>
+  <div id="savebar" class="savebar" hidden>
+    <div class="inner">
+      <button type="submit" form="form" id="save_btn" class="btn pri">সেভ করুন</button>
+      <button type="button" id="clear" class="btn ghost">নতুন</button>
     </div>
-  </section>
+  </div>
 </div>
-</main>
-
-<div id="savebar" class="savebar" hidden>
-  <button type="submit" form="form" id="save_btn" class="pri">সেভ করুন</button>
-  <button type="button" id="clear" class="ghost">নতুন</button>
-</div>
-<nav id="tabs" class="tabs" aria-label="মেনু" hidden>
-  <button type="button" data-tab="entry" class="on">এন্ট্রি</button>
-  <button type="button" data-tab="search">খুঁজুন</button>
-  <button type="button" data-tab="list">তালিকা</button>
-  <button type="button" data-tab="settings">সেটিংস</button>
-</nav>
-
+<div id="part" class="listen" role="status" aria-live="polite"></div>
+<div id="toast" class="toast" role="status"></div>
 <script>
-// ===== সেটআপ: Apps Script Web App URL =====
 const API_URL = 'https://script.google.com/macros/s/AKfycbyb1HBt8DJq5hgdivnxSmquFVjkwKtVhRNwKFXNrLcvgAO76BqTjQJOEf9jCQY8ZGUK1w/exec';
-
 const $ = id => document.getElementById(id);
 const BN = '০১২৩৪৫৬৭৮৯';
 const A = s => String(s ?? '').replace(/[০-৯]/g, c => BN.indexOf(c));
 const B = s => String(s ?? '').replace(/[0-9]/g, d => BN[d]);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
 const NUMW = {'শূন্য':'0','এক':'1','দুই':'2','দুয়':'2','তিন':'3','চার':'4','পাঁচ':'5','পাচ':'5','ছয়':'6','সাত':'7','আট':'8','নয়':'9','zero':'0','oh':'0','o':'0','one':'1','two':'2','three':'3','four':'4','five':'5','six':'6','seven':'7','eight':'8','nine':'9'};
 const normMobile = v => {
   let d = A(v).split(/\s+/).map(w => NUMW[w] ?? NUMW[w.toLowerCase()] ?? w).join('').replace(/\D/g, '').replace(/^880/, '0');
   if (d.length === 10 && d[0] === '1') d = '0' + d;
   return d;
 };
-const ERR = {
-  unknown_id: 'এই আইডি তালিকায় নেই। অ্যাডমিনকে জানান',
-  already_registered: 'এই আইডি আগেই নিবন্ধিত। পাসওয়ার্ড ভুলে গেলে অ্যাডমিনকে জানান',
-  bad_password: 'স্টাফ আইডি বা পাসওয়ার্ড ভুল',
-  locked: 'অনেকবার ভুল হয়েছে, ১৫ মিনিট পর আবার চেষ্টা করুন'
-};
-
-// ===== divisions and suggestion lists =====
+const fmtMob = d => (d && d.length > 5) ? d.slice(0, 5) + '-' + d.slice(5) : (d || '');
+const validMob = d => /^01[3-9]\d{8}$/.test(d);
+function formatMobInput(el) { const d = normMobile(el.value).slice(0, 11); el.value = fmtMob(d); }
+const ERR = { unknown_id: 'এই আইডি তালিকায় নেই। অ্যাডমিনকে জানান', already_registered: 'এই আইডি আগেই নিবন্ধিত। পাসওয়ার্ড ভুলে গেলে অ্যাডমিনকে জানান', bad_password: 'স্টাফ আইডি বা পাসওয়ার্ড ভুল', locked: 'অনেকবার ভুল হয়েছে, ১৫ মিনিট পর আবার চেষ্টা করুন' };
 const DIVS = {
   'চট্টগ্রাম': ['চট্টগ্রাম','কক্সবাজার','রাঙ্গামাটি','খাগড়াছড়ি','বান্দরবান','ফেনী','নোয়াখালী','লক্ষ্মীপুর','কুমিল্লা','ব্রাহ্মণবাড়িয়া','চাঁদপুর'],
   'ঢাকা': ['ঢাকা','ফরিদপুর','গাজীপুর','গোপালগঞ্জ','কিশোরগঞ্জ','মাদারীপুর','মানিকগঞ্জ','মুন্সীগঞ্জ','নারায়ণগঞ্জ','নরসিংদী','রাজবাড়ী','শরীয়তপুর','টাঙ্গাইল'],
@@ -277,61 +356,45 @@ const DIVS = {
   'রংপুর': ['রংপুর','দিনাজপুর','গাইবান্ধা','কুড়িগ্রাম','লালমনিরহাট','নীলফামারী','পঞ্চগড়','ঠাকুরগাঁও'],
   'ময়মনসিংহ': ['ময়মনসিংহ','জামালপুর','নেত্রকোণা','শেরপুর']
 };
-const THANA = ['পটিয়া','বাঁশখালী','আনোয়ারা','চন্দনাইশ','বোয়ালখালী','রাউজান','হাটহাজারী','ফটিকছড়ি','সীতাকুণ্ড','মিরসরাই','সাতকানিয়া','লোহাগারা','রাঙ্গুনিয়া','কর্ণফুলী','পাহাড়তলী','চান্দগাঁও','ডবলমুরিং','বায়েজিদ','খুলশী','পতেঙ্গা','কোতোয়ালী','চকবাজার','বন্দর','সদরঘাট'];
+const THANA = { 'চট্টগ্রাম': ['পটিয়া','বাঁশখালী','আনোয়ারা','চন্দনাইশ','বোয়ালখালী','রাউজান','হাটহাজারী','ফটিকছড়ি','সীতাকুণ্ড','মিরসরাই','সাতকানিয়া','লোহাগারা','রাঙ্গুনিয়া','কর্ণফুলী','পাহাড়তলী','চান্দগাঁও','ডবলমুরিং','বায়েজিদ','খুলশী','পতেঙ্গা','কোতোয়ালী','চকবাজার','বন্দর','সদরঘাট'] };
 const ALLD = [...new Set(Object.values(DIVS).flat())];
-// suggestions and voice matching are limited to the staff's own division
+function divKey(div) { return Object.keys(DIVS).find(k => (div || '').includes(k)) || ''; }
 function cand(k) {
-  const base = k === 'district' ? (DIVS[AUTH.div] || ALLD) : (AUTH.div === 'চট্টগ্রাম' ? THANA : []);
+  const key = divKey(AUTH.div);
+  const base = k === 'district' ? (key ? DIVS[key] : ALLD) : (THANA[key] || []);
   const hist = records.map(r => r[k]).filter(Boolean).reverse();
   return [...new Set([...base, ...hist.filter(v => !base.length || base.includes(v))])];
 }
-
-// ===== state: password lives only in this tab's memory =====
 let AUTH = {}, records = [], editIdx = -1, genderTouched = false;
 let busy = false, again = false, timer = null;
 let listening = null, sr = null;
 const KEY = () => 'onspot_bd:' + AUTH.staff;
 const DKEY = () => 'onspot_del:' + AUTH.staff;
-let HEAD = { title: 'অন-স্পট বায়োডাটা', sub: 'এমআরএ চাকরি মেলা (২য়), চট্টগ্রাম · আশা-চট্টগ্রাম ডিভিশন' };
+const LKEY = 'onspot_gender';
+let HEAD = { title: 'অন-স্পট বায়োডাটা', sub: 'এমআরএ চাকরি মেলা (২য়), চট্টগ্রাম' };
 try { HEAD = { ...HEAD, ...JSON.parse(localStorage.getItem('onspot_head') || '{}') }; } catch (e) {}
 const IDS = { name: 'f_name', father: 'f_father', gender: 'f_gender', thana: 'f_thana', district: 'f_district', mobile: 'f_mobile' };
 const newUid = () => (AUTH.staff || 'x') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-
-function toast(msg, kind) {
-  const t = $('toast'); t.textContent = msg; t.style.color = kind === 'warn' ? '#fbbf24' : '';
-  t.classList.add('show'); clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
-}
-function setSync(msg, kind) { const el = $('sync_msg'); el.textContent = msg; el.className = 'msg' + (kind ? ' ' + kind : ''); }
-
-// ===== server =====
+function toast(msg, kind) { const t = $('toast'); t.textContent = msg; t.style.color = kind === 'warn' ? '#fbbf24' : ''; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+function setSync(msg, kind) { const el = $('sync_msg'); el.textContent = msg; el.className = 'sync' + (kind ? ' ' + kind : ''); }
 async function api(body) {
   let r;
-  try {
-    r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-  } catch (e) { throw new Error('ইন্টারনেট সংযোগ নেই বা সার্ভার পাওয়া যায়নি'); }
+  try { r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('ইন্টারনেট সংযোগ নেই বা সার্ভার পাওয়া যায়নি'); }
   const j = await r.json();
   if (!j.ok) { const e = new Error(ERR[j.error] || j.error || 'সার্ভার ত্রুটি'); e.code = j.error; throw e; }
   return j;
 }
-
-// ===== login / registration =====
 async function login() {
   const staff = $('l_id').value.trim(), pw = $('l_pw').value;
   if (!staff || !pw) { $('l_msg').textContent = 'স্টাফ আইডি ও পাসওয়ার্ড দিন'; $('l_msg').className = 'msg err'; return; }
   $('l_msg').textContent = 'যাচাই হচ্ছে…'; $('l_msg').className = 'msg'; $('l_btn').disabled = true;
-  try {
-    const j = await api({ action: 'login', staff, pw });
-    AUTH = { staff: j.id, pw, div: j.div, name: j.name, url: j.url };
-    $('l_pw').value = '';
-    start();
-  } catch (e) {
-    $('l_msg').textContent = '✗ ' + e.message; $('l_msg').className = 'msg err';
-  } finally { $('l_btn').disabled = false; }
+  try { const j = await api({ action: 'login', staff, pw }); AUTH = { staff: j.id, pw, div: j.div, name: j.name, url: j.url }; $('l_pw').value = ''; start(); }
+  catch (e) { $('l_msg').textContent = '✗ ' + e.message; $('l_msg').className = 'msg err'; }
+  finally { $('l_btn').disabled = false; }
 }
 $('l_btn').onclick = login;
 $('l_pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
-$('logout').onclick = () => location.reload();
 $('go_reg').onclick = e => { e.preventDefault(); $('reg').hidden = !$('reg').hidden; };
 $('r_btn').onclick = async () => {
   const id = $('r_id').value.trim(), p1 = $('r_pw').value, p2 = $('r_pw2').value, m = $('r_msg');
@@ -340,157 +403,92 @@ $('r_btn').onclick = async () => {
   if (p1.length < 6) return fail('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');
   if (p1 !== p2) return fail('দুটি পাসওয়ার্ড মিলছে না');
   $('r_btn').disabled = true; m.textContent = 'নিবন্ধন হচ্ছে…'; m.className = 'msg';
-  try {
-    await api({ action: 'register', staff: id, newPw: p1 });
-    m.textContent = '✓ নিবন্ধন সফল। এখন আইডি ও এই পাসওয়ার্ড দিয়ে খুলুন।'; m.className = 'msg';
-    $('r_pw').value = ''; $('r_pw2').value = '';
-    $('reg').hidden = true; $('l_id').value = id; $('l_msg').textContent = '';
-  } catch (e) { fail(e.message); }
+  try { await api({ action: 'register', staff: id, newPw: p1 }); m.textContent = '✓ নিবন্ধন সফল। এখন আইডি ও এই পাসওয়ার্ড দিয়ে খুলুন।'; m.className = 'msg ok'; $('r_pw').value = ''; $('r_pw2').value = ''; $('reg').hidden = true; $('l_id').value = id; $('l_msg').textContent = ''; }
+  catch (e) { fail(e.message); }
   finally { $('r_btn').disabled = false; }
 };
-
+$('logout').onclick = () => location.reload();
 function start() {
-  $('login').hidden = true; $('app').hidden = false; $('tabs').hidden = false; $('logout').hidden = false;
-  $('who').textContent = (AUTH.name || AUTH.staff) + ' · ' + AUTH.div;
-  $('div_lbl').textContent = AUTH.div || 'অনির্ধারিত';
+  $('login').hidden = true; $('app').hidden = false;
+  const nm = AUTH.name || AUTH.staff;
+  $('who_chip').textContent = nm; $('dr_name').textContent = nm; $('dr_div').textContent = AUTH.div || 'ডিভিশন নির্ধারিত নয়'; $('div_lbl').textContent = AUTH.div || 'নির্ধারিত নয়';
   try { records = JSON.parse(localStorage.getItem(KEY()) || '[]'); } catch (e) { records = []; }
   records.forEach(r => { if (!r.uid) r.uid = newUid(); });
   if (AUTH.url) { $('drive_link').href = AUTH.url; $('drive_link').hidden = false; }
   $('date').value = new Date().toISOString().slice(0, 10);
-  showView('entry'); renderAll(); checkAll();
+  applyHead(); showView('entry'); renderAll(); checkAll();
   if (localStorage.getItem('onspot_pending')) scheduleSync();
 }
-
-// ===== views (bottom tabs) =====
+function openDrawer(open) { $('drawer').classList.toggle('open', open); $('scrim').classList.toggle('on', open); $('menu_btn').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+$('menu_btn').onclick = () => openDrawer(!$('drawer').classList.contains('open'));
+$('scrim').onclick = () => openDrawer(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') openDrawer(false); });
+document.querySelectorAll('.dr-nav [data-tab]').forEach(b => b.addEventListener('click', () => { stopAll(); showView(b.dataset.tab); openDrawer(false); }));
 function showView(v) {
   document.querySelectorAll('[data-view]').forEach(s => s.classList.toggle('on', s.dataset.view === v));
-  document.querySelectorAll('#tabs button').forEach(b => {
-    const on = b.dataset.tab === v;
-    b.classList.toggle('on', on);
-    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-  });
+  document.querySelectorAll('.dr-nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === v));
   $('savebar').hidden = v !== 'entry' || !AUTH.staff;
-  window.scrollTo({ top: 0 });
+  if (v === 'summary') renderSummary();
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
-document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { stopAll(); showView(b.dataset.tab); }));
-
-// ===== voice (Web Speech API) =====
 function setPartial(t) { $('part').textContent = t || ''; }
-function stopAll() {
-  const r = sr; sr = null;
-  if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} }
-  listening = null;
-  document.querySelectorAll('.mic.on').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
-  setPartial('');
-}
+function stopAll() { const r = sr; sr = null; if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} } listening = null; document.querySelectorAll('.mic.on').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); setPartial(''); }
 const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
 const FIELD_LABEL = { name: 'প্রার্থীর নাম', father: 'পিতার/স্বামীর নাম', mobile: 'মোবাইল নম্বর', thana: 'থানা', district: 'জেলা', search: 'মোবাইল নম্বর' };
-const SR_ERR = {
-  'not-allowed': 'মাইকের অনুমতি নেই। ব্রাউজারের সেটিংসে মাইক চালু করুন',
-  'service-not-allowed': 'মাইকের অনুমতি নেই। ব্রাউজারের সেটিংসে মাইক চালু করুন',
-  'audio-capture': 'মাইক্রোফোন পাওয়া যায়নি',
-  'network': 'ভয়েসের জন্য ইন্টারনেট লাগে। সংযোগ দেখে আবার চাপুন',
-  'no-speech': 'কিছু শোনা যায়নি। মাইক চেপে আবার বলুন',
-  'aborted': ''
-};
-const MIC_ERR = {
-  NotAllowedError: 'মাইকের অনুমতি দেওয়া হয়নি। ঠিকানার বারের ⓘ বা তালা আইকনে গিয়ে মাইক "Allow" করুন। না হলে সাইটটি আলাদা ট্যাবে খুলুন',
-  SecurityError: 'ভয়েসের জন্য সাইটটি https:// লিংকে খুলুন',
-  NotFoundError: 'মাইক পাওয়া যায়নি',
-  NotReadableError: 'মাইক অন্য অ্যাপ ব্যবহার করছে। সেটি বন্ধ করে আবার চাপুন'
-};
+const SR_ERR = { 'not-allowed': 'মাইকের অনুমতি নেই। ব্রাউজারের সেটিংসে মাইক চালু করুন', 'service-not-allowed': 'মাইকের অনুমতি নেই। ব্রাউজারের সেটিংসে মাইক চালু করুন', 'audio-capture': 'মাইক্রোফোন পাওয়া যায়নি', 'network': 'ভয়েসের জন্য ইন্টারনেট লাগে। সংযোগ দেখে আবার চাপুন', 'no-speech': 'কিছু শোনা যায়নি। মাইক চেপে আবার বলুন', 'aborted': '' };
+const MIC_ERR = { NotAllowedError: 'মাইকের অনুমতি দেওয়া হয়নি। ঠিকানার বারের ⓘ বা তালা আইকনে গিয়ে মাইক "Allow" করুন', SecurityError: 'ভয়েসের জন্য সাইটটি https:// লিংকে খুলুন', NotFoundError: 'মাইক পাওয়া যায়নি', NotReadableError: 'মাইক অন্য অ্যাপ ব্যবহার করছে। সেটি বন্ধ করে আবার চাপুন' };
 function voiceProblem() {
-  if (location.protocol === 'file:') return 'ফাইল থেকে খোলা আছে। ভয়েসের জন্য Win + H চাপুন (ফোনে কিবোর্ডের মাইক 🎙)';
-  if (!window.isSecureContext) return 'ভয়েসের জন্য সাইটটি https:// লিংকে খুলুন। ফাইল থেকে খুললে মাইক কাজ করে না';
-  if (!SRClass) {
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    return ios ? 'iPhone-এ এই ব্রাউজারে ভয়েস নেই। কিবোর্ডের মাইক (🎙) চেপে বলুন' : 'এই ব্রাউজারে ভয়েস নেই। কিবোর্ডের মাইক ব্যবহার করুন';
-  }
+  if (location.protocol === 'file:') return 'ফাইল থেকে খোলা আছে। ভয়েসের জন্য https লিংকে খুলুন';
+  if (!window.isSecureContext) return 'ভয়েসের জন্য সাইটটি https:// লিংকে খুলুন';
+  if (!SRClass) { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); return ios ? 'iPhone-এ এই ব্রাউজারে ভয়েস নেই। কিবোর্ডের মাইক (🎙) চেপে বলুন' : 'এই ব্রাউজারে ভয়েস নেই। কিবোর্ডের মাইক ব্যবহার করুন'; }
   return '';
 }
-function markMic(key, on) {
-  const b = document.querySelector(`.mic[data-f="${key}"]`);
-  if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-}
+function markMic(key, on) { const b = document.querySelector(`.mic[data-f="${key}"]`); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } }
 function focusField(key) { const el = key === 'search' ? $('q_mobile') : $(IDS[key]); if (el) el.focus(); }
 function nrm(s) { return String(s).replace(/\u09c0/g, '\u09bf').replace(/\u09c2/g, '\u09c1').replace(/[\u0964\u0965\u0981-\u0983\u09BC\u09CD\s.,?!]/g, ''); }
 function lev(a, b) {
   let p = [...Array(b.length + 1).keys()];
-  for (let i = 1; i <= a.length; i++) {
-    const c = [i];
-    for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    p = c;
-  }
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
   return p[b.length];
 }
-function pickBest(list, cands) {
+function pickBest(list, cs) {
   let best = null, bd = 1e9;
-  for (const a of list) {
-    const x = nrm(a); if (!x) continue;
-    for (const c of cands) {
-      const y = nrm(c), d = lev(x, y), lim = Math.max(1, Math.floor(y.length * 0.3));
-      if (d <= lim && d < bd) { bd = d; best = c; }
-    }
-  }
+  for (const a of list) { const x = nrm(a); if (!x) continue; for (const c of cs) { const y = nrm(c), d = lev(x, y), lim = Math.max(1, Math.floor(y.length * 0.3)); if (d <= lim && d < bd) { bd = d; best = c; } } }
   return best;
 }
 function applyField(key, alts) {
   const list = alts.map(t => A(t).replace(/[।,?!]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
   if (!list.length) { toast('শোনা যায়নি — আবার চাপুন', 'warn'); return; }
   let v = list[0];
-  if (key === 'search') { $('q_mobile').value = normMobile(list.map(normMobile).find(x => x.length === 11) || list[0]); searchMobile(); return; }
-  if (key === 'mobile') v = B(normMobile(list.map(normMobile).find(x => x.length === 11) || list[0]));
-  else if (key === 'thana' || key === 'district') {
-    const cs = cand(key);
-    v = fmtText((pickBest(list, cs) || v).replace(/\s*(থানা|জেলা)$/, ''));
-  }
+  if (key === 'search') { $('q_mobile').value = fmtMob(list.map(normMobile).find(x => x.length === 11) || normMobile(list[0])); searchMobile(); return; }
+  if (key === 'mobile') { $('f_mobile').value = fmtMob(list.map(normMobile).find(x => x.length === 11) || normMobile(list[0])); checkAll(); return; }
+  if (key === 'thana' || key === 'district') v = fmtText((pickBest(list, cand(key)) || v).replace(/\s*(থানা|জেলা)$/, ''));
   else if (key === 'name') v = fmtText(v.replace(/^(প্রার্থীর নাম|নাম)\s+/, ''));
   else if (key === 'father') v = fmtText(v.replace(/^(পিতার নাম|স্বামীর নাম|পিতা|স্বামী)\s+/, ''));
   $(IDS[key]).value = v;
-  if (key === 'name' && !genderTouched) $('f_gender').value = guessGender(v);
+  if (key === 'name') updateGender();
   checkAll();
 }
 function startRec(key) {
-  const rec = new SRClass();
-  rec.lang = 'bn-BD'; rec.maxAlternatives = 5; rec.interimResults = false; rec.continuous = false;
-  rec.onresult = e => {
-    const alts = [...e.results[e.results.length - 1]].map(x => x.transcript);
-    stopAll(); applyField(key, alts);
-  };
-  rec.onerror = e => {
-    const m = SR_ERR[e.error] ?? 'শোনা যায়নি, আবার চাপুন';
-    stopAll(); focusField(key); if (m) toast(m, 'warn');
-  };
+  const rec = new SRClass(); rec.lang = 'bn-BD'; rec.maxAlternatives = 5; rec.interimResults = false; rec.continuous = false;
+  rec.onresult = e => { const alts = [...e.results[e.results.length - 1]].map(x => x.transcript); stopAll(); applyField(key, alts); };
+  rec.onerror = e => { const m = SR_ERR[e.error] ?? 'শোনা যায়নি, আবার চাপুন'; stopAll(); focusField(key); if (m) toast(m, 'warn'); };
   rec.onend = () => { if (listening === key) stopAll(); };
   sr = rec;
   try { rec.start(); } catch (e) { stopAll(); toast('ভয়েস শুরু করা যায়নি, আবার চাপুন', 'warn'); }
 }
 function micTap(key) {
-  if (listening === key) return stopAll();
-  stopAll();
-  const problem = voiceProblem();
-  if (problem) { focusField(key); toast(problem, 'warn'); return; }
-  listening = key; markMic(key, true);
-  setPartial('শুনছি… ' + FIELD_LABEL[key] + ' বলুন (বাতিল করতে এখানে চাপুন)');
-  // Ask for the mic once; after "Allow" the browser remembers it for this site
+  if (listening === key) return stopAll(); stopAll();
+  const problem = voiceProblem(); if (problem) { focusField(key); toast(problem, 'warn'); return; }
+  listening = key; markMic(key, true); setPartial('শুনছি… ' + FIELD_LABEL[key] + ' বলুন (বাতিল করতে এখানে চাপুন)');
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-      stream.getTracks().forEach(t => t.stop());
-      if (listening === key) startRec(key);
-    }).catch(err => {
-      if (listening !== key) return;
-      stopAll(); focusField(key);
-      toast(MIC_ERR[err && err.name] || 'মাইক চালু করা যায়নি, আবার চাপুন', 'warn');
-    });
-  } else {
-    startRec(key);
-  }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => { stream.getTracks().forEach(t => t.stop()); if (listening === key) startRec(key); })
+      .catch(err => { if (listening !== key) return; stopAll(); focusField(key); toast(MIC_ERR[err && err.name] || 'মাইক চালু করা যায়নি, আবার চাপুন', 'warn'); });
+  } else startRec(key);
 }
 document.querySelectorAll('.mic[data-f]').forEach(b => b.addEventListener('click', () => micTap(b.dataset.f)));
 $('part').addEventListener('click', stopAll);
-
-// ===== Bengali text formatting and gender guess =====
-const EN = {mohammad:'মোহাম্মদ',mohammed:'মোহাম্মদ',muhammad:'মুহাম্মদ',md:'মোঃ',abdul:'আব্দুল',rahman:'রহমান',rahim:'রহিম',karim:'করিম',ali:'আলী',hossain:'হোসেন',hussain:'হোসেন',uddin:'উদ্দিন',ullah:'উল্লাহ',begum:'বেগম',khatun:'খাতুন',akter:'আক্তার',akhter:'আক্তার',islam:'ইসলাম',ahmed:'আহমেদ',ahmad:'আহমদ',mia:'মিয়া',sultana:'সুলতানা',parvin:'পারভীন',kamal:'কামাল',hasan:'হাসান',rani:'রানী',nasrin:'নাসরিন',fatema:'ফাতেমা',fatima:'ফাতিমা',rahima:'রহিমা',ayesha:'আয়েশা',mostafa:'মোস্তফা',chattogram:'চট্টগ্রাম',chittagong:'চট্টগ্রাম',patiya:'পটিয়া',patenga:'পতেঙ্গা',khulshi:'খুলশী',anwara:'আনোয়ারা',sitakunda:'সীতাকুণ্ড',cox:'কক্সবাজার',rangunia:'রাঙ্গুনিয়া',raozan:'রাউজান',hathazari:'হাটহাজারী',banshkhali:'বাঁশখালী'};
+const EN = {mohammad:'মোহাম্মদ',mohammed:'মোহাম্মদ',muhammad:'মুহাম্মদ',md:'মোঃ',abdul:'আব্দুল',rahman:'রহমান',rahim:'রহিম',karim:'করিম',ali:'আলী',hossain:'হোসেন',hussain:'হোসেন',uddin:'উদ্দিন',ullah:'উল্লাহ',begum:'বেগম',khatun:'খাতুন',akter:'আক্তার',akhter:'আক্তার',islam:'ইসলাম',ahmed:'আহমেদ',ahmad:'আহমদ',mia:'মিয়া',sultana:'সুলতানা',parvin:'পারভীন',kamal:'কামাল',hasan:'হাসান',rani:'রানী',nasrin:'নাসরিন',fatema:'ফাতেমা',fatima:'ফাতিমা',rahima:'রহিমা',ayesha:'আয়েশা',mostafa:'মোস্তফা',bilkis:'বিলকিস',chattogram:'চট্টগ্রাম',chittagong:'চট্টগ্রাম',patiya:'পটিয়া',patenga:'পতেঙ্গা',khulshi:'খুলশী',anwara:'আনোয়ারা',sitakunda:'সীতাকুণ্ড',cox:'কক্সবাজার',rangunia:'রাঙ্গুনিয়া',raozan:'রাউজান',hathazari:'হাটহাজারী',banshkhali:'বাঁশখালী'};
 const MOH = new Set(['মোহাম্মদ','মুহাম্মদ','মুহম্মদ','মোহাম্মেদ','মুহাম্মাদ','মোহাম্মাদ']);
 function fmtText(s) {
   const w = String(s ?? '').trim().split(/\s+/).filter(Boolean).map(x => { const l = x.toLowerCase().replace(/[^a-z]/g, ''); return EN[l] || (/[a-z]/i.test(x) ? translit(x).replace(/\u09cc/g, '\u09be\u0989').replace(/\u09c8/g, '\u09be\u0987') : x); });
@@ -502,8 +500,7 @@ const CON1 = {k:'ক',g:'গ',c:'চ',j:'জ',t:'ত',d:'দ',n:'ন',p:'প',b:
 const VOW_MID = {a:'া',i:'ি',u:'ু',e:'ে',o:'ো'};
 const VOW_INIT = {a:'আ',i:'ই',u:'উ',e:'এ',o:'ও'};
 function translit(w) {
-  const s = String(w).toLowerCase();
-  let out = '', i = 0, start = true;
+  const s = String(w).toLowerCase(); let out = '', i = 0, start = true;
   while (i < s.length) {
     const ch = s[i], pair = s.substr(i, 2);
     if (!/[a-z]/.test(ch)) { out += ch; i++; continue; }
@@ -511,215 +508,186 @@ function translit(w) {
     if (cd) { out += cd[1]; i += 2; start = false; continue; }
     if ('aeiou'.includes(ch)) {
       const isStart = start || out === '';
-      if (pair === 'ai') { out += isStart ? 'ঐ' : 'ৈ'; i += 2; }
-      else if (pair === 'au') { out += isStart ? 'ঔ' : 'ৌ'; i += 2; }
-      else if (!isStart && (pair === 'ee' || pair === 'ii')) { out += 'ী'; i += 2; }
-      else if (!isStart && pair === 'oo') { out += 'ূ'; i += 2; }
-      else { out += isStart ? VOW_INIT[ch] : VOW_MID[ch]; i++; }
+      if (pair === 'ai') out += isStart ? 'ঐ' : 'ৈ';
+      else if (pair === 'au') out += isStart ? 'ঔ' : 'ৌ';
+      else if (!isStart && (pair === 'ee' || pair === 'ii')) out += 'ী';
+      else if (!isStart && pair === 'oo') out += 'ূ';
+      else out += isStart ? VOW_INIT[ch] : VOW_MID[ch];
+      i += (pair === 'ai' || pair === 'au' || (!isStart && (pair === 'ee' || pair === 'ii' || pair === 'oo'))) ? 2 : 1;
       start = false; continue;
     }
     out += CON1[ch] || ch; i++; start = false;
   }
   return out;
 }
-const FW = new Set(['বেগম','খাতুন','মোছা','মোসা','মোছাম্মৎ','মোসাম্মৎ','মোসাম্মত','মোছাম্মত','মোছাম্মাৎ','মোসাম্মাৎ','মিসেস','মিস','কুমারী','বিবি','নেছা','নেসা','রানী','রাণী','রানি','রাণি','দেবী','দেবি','বানু','সুলতানা','পারভীন','পারভিন','ইয়াসমিন','ইয়াছমিন','নাসরিন','নাসিমা','শিরিন','ফাতেমা','ফাতিমা','আয়েশা','রহিমা','খাদিজা','জাহানারা','রোকেয়া','সালমা','শিউলি','মাসুদা','মাহমুদা','রাবেয়া']);
-const MW = new Set(['মোহাম্মদ','মুহাম্মদ','মুহম্মদ','মোহাম্মেদ','মুহাম্মাদ','মোহাম্মাদ','মো','আব্দুল','আবদুল','আবু','হাজী','মৌলানা','শেখ','খান','চৌধুরী','মিয়া','উল্লাহ','রহমান','হোসেন','হুসাইন','আলী','উদ্দিন','উদ্দীন','আহমদ','আহমেদ','ইসলাম','কামাল','মাহমুদ','হক','সরকার','মোস্তফা','মুস্তফা','মোস্তাফা','হামজা','তালহা','কবির','করিম','রহিম','হাসান']);
-const MSUF = /(উল্লাহ|হোসেন|রহমান|উদ্দিন|উদ্দীন|আহমদ|আহমেদ|ইসলাম|মিয়া|খান|আলী|কামাল|হক|সরকার)$/;
-function guessGender(n) {
-  const w = fmtText(n).replace(/[ঃ:.]/g, ' ').trim().split(/\s+/).filter(Boolean);
-  if (!w.length) return '';
+const NSET = arr => new Set(arr.map(nrm));
+const F_FIRST = NSET(['বিলকিস','রোকেয়া','ফরিদা','মিনা','সাবিনা','সালমা','রুমানা','শাহানা','নাজমা','কামরুন্নাহার','জোহরা','হালিমা','হাসিনা','রেশমা','মাহমুদা','শিউলি','তাসলিমা','মমতাজ','সাফিয়া','ফাতেমা','ফাতিমা','আয়েশা','খাদিজা','রহিমা','নাসরিন','শিরিন','ইয়াসমিন','পারভীন','সুলতানা','রওশন','নূরজাহান','জাহানারা','রাবেয়া','সাদিয়া','মরিয়ম','জান্নাত','তানজিনা','তানিয়া','নুসরাত','সুমাইয়া','সাবিহা','রিনা','শম্পা','পপি','মৌসুমী','লাভলী','রূপা','সোনিয়া','শবনম','নিশাত','ফারজানা','শাকিলা','রাজিয়া','সুফিয়া','মায়া','কল্পনা','সীমা','অঞ্জলি','প্রিয়া','দীপা','রীতা','সুমি','রেহানা','শাহনাজ','আসমা','নার্গিস','নাজনীন','বকুল','পাপড়ি','জেসমিন','বিউটি','রোজিনা','হোসনে','আনোয়ারা','রোকসানা','লিপি','ঝর্ণা','মিতু','সুরাইয়া','ফাহমিদা','নিলুফা','শাহীদা','মাহফুজা','তহুরা','ফিরোজা','জেবুন্নেছা','মাসুদা','সেলিনা','হেলেন','কাকলি','শ্রাবণী','মিথিলা','সোনালী','নিপা','তামান্না','ইসরাত','আফরোজা','রেহেনা','সাজেদা']);
+const M_FIRST = NSET(['রফিক','জামাল','কামাল','রহিম','করিম','হাসান','হোসেন','হুসাইন','ইউসুফ','ইব্রাহিম','ইসমাইল','ইলিয়াস','ইমরান','ইমতিয়াজ','আলমগীর','আলম','আলী','আমির','আনোয়ার','আনিস','আসাদ','আশরাফ','আকবর','আরিফ','আজিজ','আজাদ','আতাউল্লাহ','আবুল','মাহবুব','মাহমুদ','মাসুদ','মিজান','মিলন','মানিক','মনির','মতিউর','মফিজুর','মামুন','মোস্তফা','মোতাহার','রুহুল','রাশেদ','রকিব','রাজু','লিটন','সোহেল','সাজ্জাদ','সাকিব','সুমন','সোহরাব','শরীফ','শাহজাহান','শফিক','শহীদ','শাহীন','শামসুল','শামীম','শওকত','তারেক','তাজুল','জাহিদ','জসিম','জয়নাল','ফারুক','ফয়সাল','বাবুল','বিল্লাল','বশির','হেলাল','হারুন','হাবিব','হানিফ','নুরুল','নজরুল','নাজির','নাসির','ইকবাল','দীপক','সুজন','রতন','কালাম','রিপন','রানা','রাসেল','সবুজ','রঞ্জিত','সঞ্জয়','বিকাশ','পলাশ','অর্জুন','সাইফুল','জাকির','মুনির','ওসমান','ইদ্রিস','নাজমুল','রেজাউল','সাইদুল','খোরশেদ','মঈন','কবির','জুয়েল','শহিদুল','আসিফ','শুভ','অমল','নিখিল','সঞ্জীব','ননী','গোপাল']);
+const F_TAIL = ['বানু','নেছা','নেসা','নাহার','খাতুন','বেগম','সুলতানা','আরা','জাহান','রানী','রাণী','পারভীন','আক্তার'].map(nrm);
+const M_TAIL = ['উল্লাহ','উদ্দিন','উদ্দীন','হোসেন','হুসাইন','রহমান','ইসলাম','আলম','হক','মিয়া','সরকার','চৌধুরী','খান','আহমদ','আহমেদ','হাসান'].map(nrm);
+const M_TITLE = NSET(['মোঃ','মো','মোহাম্মদ','মুহাম্মদ','আব্দুল','আবদুল','আবু','সৈয়দ','শেখ','হাজী','মৌলানা','মাওলানা','আলহাজ্ব','আলহাজ']);
+const F_TITLE = NSET(['মোছা','মোসা','মোছাম্মৎ','মোসাম্মৎ','মোছাম্মত','মোসাম্মত','মিসেস','মিস','কুমারী','শ্রীমতি']);
+const learnedMap = () => { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } };
+function learnGender(name, g) { if (!name || !g) return; const L = learnedMap(); L[nrm(fmtText(name))] = g; try { localStorage.setItem(LKEY, JSON.stringify(L)); } catch (e) {} }
+function genderScore(name) {
+  const n = fmtText(name); if (!n) return { g: '', why: '' };
+  const L = learnedMap(), lk = nrm(n); if (L[lk]) return { g: L[lk], why: 'আগে আপনি যেভাবে ঠিক করেছিলেন' };
+  const words = n.replace(/[ঃ:.]/g, ' ').split(/\s+/).filter(Boolean);
+  const normWords = words.map(nrm);
+  const hasAkhtar = normWords.some(w => w === 'আকতার' || w === 'আখতার');
+  const hasMaleAnchor = normWords.some(w => M_FIRST.has(w) || M_TITLE.has(w) || ['হোসেন','হুসাইন','উদদিন','রহমান','ইসলাম','আহমদ','আহমেদ'].includes(w));
   let f = 0, m = 0;
-  for (const x of w) { if (FW.has(x)) f += 2; if (MW.has(x)) m += 2; }
-  const last = w[w.length - 1];
-  if (MSUF.test(last)) m += 1; else if (/[াী]$/.test(last)) f += 1;
-  return f === m ? '' : f > m ? 'মহিলা' : 'পুরুষ';
+  words.forEach((w, i) => {
+    const k = normWords[i], isLast = i === words.length - 1;
+    if (F_TITLE.has(k)) f += 3.5;
+    if (M_TITLE.has(k)) m += (i === 0 ? 1.5 : 2);
+    if (F_FIRST.has(k)) f += (i === 0 ? 4 : 2.5);
+    if (M_FIRST.has(k)) m += (i === 0 ? 3.5 : 2);
+    if (k === 'আকতার' || k === 'আখতার') { if (isLast && !hasMaleAnchor) f += 3; else if (hasMaleAnchor) m += 2; else f += 0.5; }
+    else if (k === 'বেগম' || k === 'সুলতানা' || k === 'খাতুন') { if (isLast && !hasMaleAnchor) f += 3.5; else f += 1; }
+    else if (isLast && words.length > 1) { if (F_TAIL.some(s => k.endsWith(s) && k.length > s.length)) f += 2.2; if (M_TAIL.some(s => k.endsWith(s) && k.length > s.length)) m += 2.2; }
+  });
+  const firstKey = normWords[0];
+  if (firstKey && records.length) {
+    let rf = 0, rm = 0;
+    for (const r of records) { const rw = nrm((r.name || '').split(/\s+/)[0] || ''); if (rw === firstKey) { if (r.gender === 'মহিলা') rf++; if (r.gender === 'পুরুষ') rm++; } }
+    if (rf >= 2 && rf > rm) f += 1.5; if (rm >= 2 && rm > rf) m += 1.5;
+  }
+  if (hasAkhtar && hasMaleAnchor && Math.abs(f - m) < 2.5) return { g: '', why: 'আক্তার ও পুরুষ নামের মিশ্রণ — নিজে বেছে নিন' };
+  const diff = f - m;
+  if (Math.abs(diff) < 2) return { g: '', why: '' };
+  return diff > 0 ? { g: 'মহিলা', why: 'কনটেক্সট ও পজিশন স্কোরিং' } : { g: 'পুরুষ', why: 'কনটেক্সট ও পজিশন স্কোরিং' };
 }
-
-// ===== checks and suggestion chips =====
+function guessGender(n) { return genderScore(n).g; }
+function updateGender() {
+  const name = $('f_name').value.trim(), hint = $('g_hint');
+  if (!name) { hint.textContent = ''; hint.className = 'hint'; if (!genderTouched) $('f_gender').value = ''; return; }
+  const s = genderScore(name);
+  if (!genderTouched) $('f_gender').value = s.g;
+  if (s.g) { hint.textContent = '✓ ' + s.g + ' — ' + s.why + ' (ভুল হলে বদলে দিন, মনে রাখা হবে)'; hint.className = 'hint ok'; }
+  else { hint.textContent = '? ' + (s.why || 'নাম থেকে নিশ্চিত হওয়া যায়নি, উপর থেকে বেছে নিন'); hint.className = 'hint warn'; }
+}
+$('f_gender').addEventListener('change', () => { genderTouched = true; $('g_hint').textContent = '✓ আপনি ঠিক করেছেন — পরের বার এটি মনে থাকবে'; $('g_hint').className = 'hint ok'; });
 function checkMobile() {
-  const m = normMobile($('f_mobile').value), el = $('mob_msg');
-  el.className = 'msg'; el.textContent = '';
-  if (!m) return true;
-  if (m.length !== 11) { el.textContent = '✗ মোবাইল নম্বর অবশ্যই ১১ সংখ্যার হতে হবে (যেমন 017XXXXXXXX)'; el.className = 'msg err'; return false; }
-  const d = records.findIndex((x, j) => x.mobile === m && j !== editIdx);
-  if (d >= 0) { el.textContent = '⚠ এই মোবাইল নম্বর আগে থেকেই আছে: ' + records[d].name + ' — সেভ করা যাবে না'; el.className = 'msg err'; return false; }
-  return true;
+  const raw = normMobile($('f_mobile').value), el = $('mob_msg'), inp = $('f_mobile');
+  el.className = 'hint'; el.textContent = ''; inp.classList.remove('bad', 'good');
+  if (!raw) return true;
+  if (raw.length < 11) { el.textContent = 'মোবাইল নম্বর লিখুন: 01815-525106 (১১ সংখ্যা)'; el.className = 'hint'; return true; }
+  if (!validMob(raw)) { el.textContent = '✗ সঠিক ফরম্যাট নয়। যেমন 01815-525106'; el.className = 'hint err'; inp.classList.add('bad'); return false; }
+  const d = records.findIndex((x, j) => x.mobile === raw && j !== editIdx);
+  if (d >= 0) { el.textContent = '✗ এই নম্বর আগে থেকেই আছে: ' + records[d].name + ' — সেভ করা যাবে না'; el.className = 'hint err'; inp.classList.add('bad'); return false; }
+  el.textContent = '✓ নম্বরটি নতুন'; el.className = 'hint ok'; inp.classList.add('good'); return true;
+}
+function dupIndex() {
+  const n = fmtText($('f_name').value), f = fmtText($('f_father').value);
+  if (!n) return -1;
+  return records.findIndex((x, j) => j !== editIdx && fmtText(x.name) === n && fmtText(x.father || '') === f);
 }
 function checkDup() {
-  const n = $('f_name').value.trim(), f = $('f_father').value.trim(), el = $('dup_msg');
-  el.textContent = '';
-  if (!n) return;
-  const d = records.findIndex((x, j) => j !== editIdx && x.name === n && (x.father || '') === f);
-  if (d >= 0) el.textContent = '⚠ এই নাম ও পিতার/স্বামীর নামে আগে একজন আছেন (মোবাইল: ' + (records[d].mobile || 'নেই') + ') — যাচাই করে সেভ করুন';
+  const box = $('dup_box'), d = dupIndex();
+  if (d >= 0) { box.innerHTML = '✗ <b>এই নাম ও পিতার/স্বামীর নামে একজন আগে থেকেই সেভ আছেন</b> (মোবাইল: ' + esc(fmtMob(records[d].mobile || '')) + ')। একই বায়োডাটা দুবার সেভ করা যাবে না।'; box.classList.add('on'); return false; }
+  box.classList.remove('on'); box.textContent = ''; return true;
 }
 function renderSug() {
   for (const k of ['thana', 'district']) {
-    const q = $(IDS[k]).value.trim();
-    const vals = cand(k).filter(v => !q || v.includes(q)).slice(0, 12);
+    const q = $(IDS[k]).value.trim(), vals = cand(k).filter(v => !q || v.includes(q)).slice(0, 12);
     $('sug_' + k).innerHTML = vals.map(v => `<button type="button" class="chip" data-k="${k}" data-v="${esc(v)}">${esc(v)}</button>`).join('');
   }
 }
 function checkAll() { checkMobile(); checkDup(); renderSug(); }
-['f_name', 'f_father', 'f_mobile', 'f_thana', 'f_district'].forEach(id => $(id).addEventListener('input', () => {
-  if (id === 'f_mobile') $('f_mobile').value = B($('f_mobile').value);
-  if (id === 'f_name' && !genderTouched) $('f_gender').value = guessGender($('f_name').value);
-  checkAll();
-}));
-['f_name', 'f_father', 'f_thana', 'f_district'].forEach(id => $(id).addEventListener('change', () => {
-  $(id).value = fmtText($(id).value);
-  if (id === 'f_name' && !genderTouched) $('f_gender').value = guessGender($('f_name').value);
-  checkAll();
-}));
+['f_name', 'f_father', 'f_thana', 'f_district'].forEach(id => $(id).addEventListener('input', () => { if (id === 'f_name') updateGender(); checkAll(); }));
+$('f_mobile').addEventListener('input', () => { formatMobInput($('f_mobile')); checkAll(); });
+['f_name', 'f_father', 'f_thana', 'f_district'].forEach(id => $(id).addEventListener('change', () => { $(id).value = fmtText($(id).value); if (id === 'f_name') updateGender(); checkAll(); }));
 $('f_thana').addEventListener('focus', renderSug);
 $('f_district').addEventListener('focus', renderSug);
-$('f_gender').addEventListener('change', () => { genderTouched = true; });
-document.addEventListener('click', e => {
-  const c = e.target.closest('.chip[data-k]'); if (!c) return;
-  $(IDS[c.dataset.k]).value = c.dataset.v; checkAll();
-});
-
-// ===== form: save / edit / clear =====
+document.addEventListener('click', e => { const c = e.target.closest('.chip[data-k]'); if (!c) return; $(IDS[c.dataset.k]).value = c.dataset.v; checkAll(); });
 function resetForm() {
   editIdx = -1; genderTouched = false;
   for (const id of Object.values(IDS)) $(id).value = '';
-  $('mob_msg').textContent = ''; $('mob_msg').className = 'msg';
-  $('dup_msg').textContent = '';
-  $('editbar').classList.remove('on');
-  $('save_btn').textContent = 'সেভ করুন';
+  $('mob_msg').textContent = ''; $('mob_msg').className = 'hint'; $('f_mobile').classList.remove('bad', 'good');
+  $('dup_box').classList.remove('on'); $('g_hint').textContent = ''; $('g_hint').className = 'hint';
+  $('editbar').classList.remove('on'); $('save_btn').textContent = 'সেভ করুন';
 }
 function startEdit(i) {
-  const r = records[i]; if (!r) return;
-  showView('entry');
-  resetForm(); editIdx = i; genderTouched = true;
-  for (const k of Object.keys(IDS)) $(IDS[k]).value = k === 'mobile' ? B(r[k] || '') : (r[k] || '');
-  $('editbar').classList.add('on');
-  $('save_btn').textContent = 'আপডেট করুন';
-  checkAll();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const r = records[i]; if (!r) return; showView('entry'); resetForm(); editIdx = i; genderTouched = true;
+  for (const k of Object.keys(IDS)) $(IDS[k]).value = k === 'mobile' ? fmtMob(r.mobile || '') : (r[k] || '');
+  $('editbar').classList.add('on'); $('save_btn').textContent = 'আপডেট করুন'; checkAll(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function saveRecord() {
   if (!AUTH.staff) return;
   const name = fmtText($('f_name').value.trim());
   if (!name) { toast('প্রার্থীর নাম দিন', 'warn'); $('f_name').focus(); return; }
-  if (!checkMobile()) { toast('মোবাইল নম্বর সঠিক নয় বা আগে থেকে আছে — সেভ হয়নি', 'warn'); return; }
-  const r = {
-    name, father: fmtText($('f_father').value.trim()),
-    gender: $('f_gender').value || guessGender(name),
-    thana: fmtText($('f_thana').value.trim()), district: fmtText($('f_district').value.trim()),
-    mobile: normMobile($('f_mobile').value), div: AUTH.div || '', by: AUTH.staff, at: Date.now()
-  };
+  const mobile = normMobile($('f_mobile').value);
+  if (mobile && !validMob(mobile)) { toast('মোবাইল নম্বরের ফরম্যাট সঠিক নয়', 'warn'); $('f_mobile').focus(); return; }
+  if (!checkMobile()) { toast('মোবাইল নম্বর আগে থেকে আছে — সেভ হয়নি', 'warn'); return; }
+  if (!checkDup()) { toast('এই প্রার্থী আগে থেকেই আছে — সেভ হয়নি', 'warn'); return; }
+  const gender = $('f_gender').value || guessGender(name);
+  if (genderTouched && $('f_gender').value) learnGender(name, $('f_gender').value);
+  const r = { name, father: fmtText($('f_father').value.trim()), gender, thana: fmtText($('f_thana').value.trim()), district: fmtText($('f_district').value.trim()), mobile, div: AUTH.div || '', by: AUTH.staff, at: Date.now() };
   const isEdit = editIdx >= 0;
   if (!isEdit) r.uid = newUid();
   if (isEdit) records[editIdx] = { ...records[editIdx], ...r, at: records[editIdx].at }; else records.push(r);
-  persist();
-  const keep = { thana: r.thana, district: r.district };
-  resetForm();
+  persist(); const keep = { thana: r.thana, district: r.district }; resetForm();
   if (!isEdit) { $('f_thana').value = keep.thana; $('f_district').value = keep.district; }
-  renderAll(); checkAll();
-  toast(isEdit ? 'আপডেট হয়েছে ✓' : 'সংরক্ষিত হয়েছে ✓');
-  $('f_name').focus();
+  renderAll(); checkAll(); toast(isEdit ? 'আপডেট হয়েছে ✓' : 'সংরক্ষিত হয়েছে ✓'); $('f_name').focus();
 }
 $('form').addEventListener('submit', e => { e.preventDefault(); saveRecord(); });
-$('form').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
-    e.preventDefault();
-    const f = [...$('form').querySelectorAll('input,select')];
-    (f[f.indexOf(e.target) + 1] || $('save_btn')).focus();
-  }
-});
+$('form').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const f = [...$('form').querySelectorAll('input,select')]; (f[f.indexOf(e.target) + 1] || $('save_btn')).focus(); } });
 $('clear').onclick = () => { stopAll(); resetForm(); renderSug(); };
 $('cancel_edit').onclick = () => { resetForm(); renderSug(); };
-
-// ===== storage and sync: one request at a time; deletes cleared only after the server confirms =====
 function getDel() { try { return JSON.parse(localStorage.getItem(DKEY()) || '[]'); } catch (e) { return []; } }
 function addDeleted(uid) { const d = getDel(); if (!d.includes(uid)) d.push(uid); try { localStorage.setItem(DKEY(), JSON.stringify(d)); } catch (e) {} }
-function persist() {
-  try { localStorage.setItem(KEY(), JSON.stringify(records)); } catch (e) {}
-  scheduleSync();
-}
-function scheduleSync() {
-  try { localStorage.setItem('onspot_pending', '1'); } catch (e) {}
-  clearTimeout(timer); timer = setTimeout(syncNow, 1200);
-}
+function persist() { try { localStorage.setItem(KEY(), JSON.stringify(records)); } catch (e) {} scheduleSync(); }
+function scheduleSync() { try { localStorage.setItem('onspot_pending', '1'); } catch (e) {} clearTimeout(timer); timer = setTimeout(syncNow, 1200); }
 async function syncNow() {
-  if (!AUTH.pw) return;
-  if (!navigator.onLine) { setSync('ইন্টারনেট নেই। সংযোগ এলে নিজে থেকেই যাবে', 'warn'); return; }
-  if (busy) { again = true; return; }
-  busy = true; setSync('Google Drive-এ পাঠানো হচ্ছে…');
+  if (!AUTH.pw) return; if (!navigator.onLine) { setSync('ইন্টারনেট নেই। সংযোগ এলে নিজে থেকেই যাবে', 'warn'); return; }
+  if (busy) { again = true; return; } busy = true; setSync('Google Drive-এ পাঠানো হচ্ছে…');
   try {
-    const sent = getDel();
-    await api({ action: 'sync', staff: AUTH.staff, pw: AUTH.pw, records, deleted: sent });
-    const rest = getDel().filter(u => !sent.includes(u));
-    localStorage.setItem(DKEY(), JSON.stringify(rest));
-    localStorage.removeItem('onspot_pending');
+    const sent = getDel(); await api({ action: 'sync', staff: AUTH.staff, pw: AUTH.pw, records, deleted: sent });
+    const rest = getDel().filter(u => !sent.includes(u)); localStorage.setItem(DKEY(), JSON.stringify(rest)); localStorage.removeItem('onspot_pending');
     setSync('Google Drive-এ জমা হয়েছে ✓ (' + B(records.length) + ' জন)');
   } catch (e) {
     if (e.code === 'bad_password') setSync('পাসওয়ার্ড বদলেছে বা ভুল। লগআউট করে আবার ঢুকুন', 'warn');
     else setSync('পাঠানো যায়নি: ' + e.message + '। পরে আবার হবে', 'warn');
-  } finally {
-    busy = false;
-    if (again) { again = false; scheduleSync(); }
-  }
+  } finally { busy = false; if (again) { again = false; scheduleSync(); } }
 }
 window.addEventListener('online', () => { if (AUTH.pw && localStorage.getItem('onspot_pending')) syncNow(); });
-
-// ===== list, delete, search =====
-function renderDash() {
-  const el = $('dash'); if (!el) return;
-  const tot = records.length, m = records.filter(r => r.gender === 'পুরুষ').length, f = records.filter(r => r.gender === 'মহিলা').length;
-  const grp = k => {
-    const g = {};
-    for (const r of records) {
-      const key = r[k] || '(উল্লেখ নেই)';
-      g[key] = g[key] || { t: 0, m: 0, f: 0 };
-      g[key].t++; if (r.gender === 'পুরুষ') g[key].m++; if (r.gender === 'মহিলা') g[key].f++;
-    }
-    return Object.entries(g).sort((a, b) => b[1].t - a[1].t);
-  };
-  const tbl = (title, rows) => `<h3 style="font-size:.95rem;margin:12px 0 4px">${title}</h3><table><tr><th>নাম</th><th>মোট</th><th>পুরুষ</th><th>মহিলা</th></tr>${rows.map(([n, v]) => `<tr><td>${esc(n)}</td><td>${B(v.t)}</td><td>${B(v.m)}</td><td>${B(v.f)}</td></tr>`).join('') || '<tr><td colspan="4">তথ্য নেই</td></tr>'}</table>`;
-  el.innerHTML = `<div class="stats"><div><b>${B(tot)}</b><span>মোট প্রার্থী</span></div><div><b>${B(m)}</b><span>পুরুষ</span></div><div><b>${B(f)}</b><span>মহিলা</span></div><div><b>${B(tot - m - f)}</b><span>লিঙ্গ অনির্ধারিত</span></div></div>` + tbl('জেলাভিত্তিতে', grp('district')) + tbl('থানাভিত্তিতে', grp('thana'));
-}
 function renderAll() {
   $('count').textContent = B(records.length);
-  renderDash();
   $('rows').innerHTML = records.length
-    ? records.map((r, i) => `<div class="rec"><div class="t">${esc(B(String(i + 1).padStart(2, '0')))}. ${esc(r.name)}</div><div class="m">${esc(r.father)}${r.gender ? ' — ' + esc(r.gender) : ''}</div><div class="m">${esc(r.thana)}, ${esc(r.district)}</div><div class="m num">${esc(B(r.mobile || ''))}</div><div class="acts"><button class="edt" data-e="${i}">এডিট</button><button class="del" data-i="${i}" aria-label="মুছুন">✕</button></div></div>`).join('')
-    : '<p class="empty">এখনো কোনো প্রার্থী সেভ হয়নি। এন্ট্রি ট্যাব থেকে শুরু করুন।</p>';
+    ? records.map((r, i) => `<div class="rec"><div class="t">${esc(B(String(i + 1).padStart(2, '0')))}. ${esc(r.name)}</div><div class="m">${esc(r.father || '—')}${r.gender ? ' · ' + esc(r.gender) : ''}</div><div class="m">${esc(r.thana || '—')}, ${esc(r.district || '—')}</div><div class="m num">${esc(fmtMob(r.mobile || ''))}</div><div class="acts"><button class="edt" data-e="${i}" type="button">এডিট</button><button class="del" data-i="${i}" type="button" aria-label="মুছুন">✕</button></div></div>`).join('')
+    : '<div class="empty"><b>এখনো কেউ সেভ হয়নি</b>নতুন এন্ট্রি দিতে মেনু থেকে "নতুন এন্ট্রি" খুলুন।</div>';
 }
 $('rows').addEventListener('click', e => {
   const ed = e.target.closest('button.edt'); if (ed) return startEdit(+ed.dataset.e);
-  const b = e.target.closest('button.del'); if (!b) return;
-  const i = +b.dataset.i;
+  const b = e.target.closest('button.del'); if (!b) return; const i = +b.dataset.i;
   if (b.dataset.arm) {
-    if (records[i] && records[i].uid) addDeleted(records[i].uid);
-    records.splice(i, 1);
-    if (i === editIdx) resetForm(); else if (i < editIdx) editIdx--;
-    persist(); renderAll(); checkAll(); return;
+    if (records[i] && records[i].uid) addDeleted(records[i].uid); records.splice(i, 1);
+    if (i === editIdx) resetForm(); else if (i < editIdx) editIdx--; persist(); renderAll(); checkAll(); return;
   }
-  b.dataset.arm = '1'; b.textContent = 'মুছুন?'; b.style.color = '#dc2626';
-  setTimeout(() => { if (b.isConnected) { b.removeAttribute('data-arm'); b.textContent = '✕'; b.style.color = ''; } }, 3000);
+  b.dataset.arm = '1'; b.textContent = 'নিশ্চিত?'; b.style.color = '#fff'; b.style.background = 'var(--rec)'; b.style.borderColor = 'var(--rec)';
+  setTimeout(() => { if (b.isConnected) { b.removeAttribute('data-arm'); b.textContent = '✕'; b.style.cssText = ''; } }, 3000);
 });
 function searchMobile() {
-  const q = normMobile($('q_mobile').value), box = $('q_res');
-  if (!q) { box.innerHTML = ''; return; }
+  const q = normMobile($('q_mobile').value), box = $('q_res'); if (!q) { box.innerHTML = ''; return; }
   const hits = records.map((r, i) => ({ r, i })).filter(({ r }) => (r.mobile || '').includes(q));
   box.innerHTML = hits.length
-    ? hits.map(({ r, i }) => `<div class="rec"><div class="t">${esc(r.name)}</div><div class="m">${esc(r.father)} · ${esc(r.thana)}, ${esc(r.district)} · ${esc(B(r.mobile || ''))}</div><div class="acts"><button class="edt" data-e="${i}">এডিট</button></div></div>`).join('')
-    : '<p class="msg">এই নম্বরে কোনো প্রার্থী পাওয়া যায়নি</p>';
+    ? hits.map(({ r, i }) => `<div class="rec"><div class="t">${esc(r.name)}</div><div class="m">${esc(r.father || '—')} · ${esc(r.thana || '—')}, ${esc(r.district || '—')}</div><div class="m num">${esc(fmtMob(r.mobile || ''))}</div><div class="acts"><button class="edt" data-e="${i}" type="button">এডিট</button></div></div>`).join('')
+    : '<p class="empty" style="padding:18px 6px">এই নম্বরে কোনো প্রার্থী পাওয়া যায়নি</p>';
 }
-$('q_mobile').addEventListener('input', searchMobile);
+$('q_mobile').addEventListener('input', () => { formatMobInput($('q_mobile')); searchMobile(); });
 $('q_res').addEventListener('click', e => { const b = e.target.closest('button.edt'); if (b) { $('q_mobile').value = ''; $('q_res').innerHTML = ''; startEdit(+b.dataset.e); } });
 $('cp').onclick = async () => {
-  const t = records.map(r => B(r.mobile || '')).filter(Boolean).join('\n');
+  const t = records.map(r => fmtMob(r.mobile || '')).filter(Boolean).join('\n');
   try { await navigator.clipboard.writeText(t); toast('মোবাইল নম্বর কপি হয়েছে'); }
-  catch (e) {
-    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
-    ta.remove(); toast(ok ? 'মোবাইল নম্বর কপি হয়েছে' : 'কপি করা যায়নি', ok ? '' : 'warn');
-  }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); toast(ok ? 'মোবাইল নম্বর কপি হয়েছে' : 'কপি করা যায়নি', ok ? '' : 'warn'); }
 };
-
-// ===== Excel import / export =====
+function renderSummary() {
+  const tot = records.length, m = records.filter(r => r.gender === 'পুরুষ').length, f = records.filter(r => r.gender === 'মহিলা').length, u = tot - m - f;
+  const grp = k => { const g = {}; for (const r of records) { const key = r[k] || '(উল্লেখ নেই)'; g[key] = g[key] || { t: 0, m: 0, f: 0 }; g[key].t++; if (r.gender === 'পুরুষ') g[key].m++; if (r.gender === 'মহিলা') g[key].f++; } return Object.entries(g).sort((a, b) => b[1].t - a[1].t); };
+  const tbl = (title, rows) => `<h3 class="tb">${title}</h3><table><tr><th>নাম</th><th>মোট</th><th>পুরুষ</th><th>মহিলা</th></tr>${rows.map(([n, v]) => `<tr><td>${esc(n)}</td><td>${B(v.t)}</td><td>${B(v.m)}</td><td>${B(v.f)}</td></tr>`).join('') || '<tr><td colspan="4">তথ্য নেই</td></tr>'}</table>`;
+  $('sum_box').innerHTML = `<div class="stats"><div class="stat"><b>${B(tot)}</b><span>মোট প্রার্থী</span></div><div class="stat"><b>${B(m)}</b><span>পুরুষ · ${B(pct(m, tot))}%</span><div class="bar"><i style="width:${pct(m, tot)}%"></i></div></div><div class="stat"><b>${B(f)}</b><span>মহিলা · ${B(pct(f, tot))}%</span><div class="bar"><i style="width:${pct(f, tot)}%"></i></div></div><div class="stat"><b>${B(u)}</b><span>লিঙ্গ অনির্ধারিত</span></div></div>${tbl('জেলাভিত্তিতে', grp('district'))}${tbl('থানাভিত্তিতে', grp('thana'))}`;
+}
 $('impbtn').onclick = () => $('imp').click();
 $('imp').onchange = e => { const f = e.target.files[0]; if (f) importXlsx(f); e.target.value = ''; };
 function toGender(v) { return /পুরুষ|ছেলে/.test(v) ? 'পুরুষ' : /মহিলা|নারী|মেয়ে/.test(v) ? 'মহিলা' : ''; }
@@ -728,75 +696,52 @@ function importXlsx(file) {
   const fr = new FileReader();
   fr.onload = e => {
     try {
-      const wb = XLSX.read(e.target.result, { type: 'array' });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-      const hi = rows.findIndex(r => r.includes('প্রার্থীর নাম'));
-      if (hi < 0) { toast('ফাইলে প্রার্থীর তালিকা পাওয়া যায়নি', 'warn'); return; }
+      const wb = XLSX.read(e.target.result, { type: 'array' }); const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+      const hi = rows.findIndex(r => r.includes('প্রার্থীর নাম')); if (hi < 0) { toast('ফাইলে প্রার্থীর তালিকা পাওয়া যায়নি', 'warn'); return; }
       const col = n => rows[hi].findIndex(h => String(h).trim() === n);
       const C = { name: col('প্রার্থীর নাম'), father: col('পিতা/স্বামীর নাম'), gender: col('লিঙ্গ'), thana: col('নিজ থানা'), district: col('নিজ জেলা'), mobile: col('মোবাইল নং') };
       const g = (r, k) => (C[k] >= 0 ? String(r[C[k]] ?? '').trim() : '');
       let added = 0, skip = 0;
       for (const r of rows.slice(hi + 1)) {
-        const name = g(r, 'name'); if (!name) continue;
-        const mobile = normMobile(g(r, 'mobile'));
-        if (mobile && records.some(x => x.mobile === mobile)) { skip++; continue; }
-        records.push({ uid: newUid(), by: AUTH.staff, div: AUTH.div || '', name, father: g(r, 'father'), gender: toGender(g(r, 'gender')) || guessGender(name), thana: g(r, 'thana'), district: g(r, 'district'), mobile, at: Date.now() });
+        const name = fmtText(g(r, 'name')); if (!name) continue;
+        const mobile = normMobile(g(r, 'mobile')); const father = fmtText(g(r, 'father'));
+        const sameName = records.some(x => fmtText(x.name) === name && fmtText(x.father || '') === father);
+        if ((mobile && records.some(x => x.mobile === mobile)) || sameName) { skip++; continue; }
+        records.push({ uid: newUid(), by: AUTH.staff, div: AUTH.div || '', name, father, gender: toGender(g(r, 'gender')) || guessGender(name), thana: fmtText(g(r, 'thana')), district: fmtText(g(r, 'district')), mobile: validMob(mobile) ? mobile : '', at: Date.now() });
         added++;
       }
-      persist(); renderAll(); checkAll();
-      toast(added + ' জন যোগ হয়েছে' + (skip ? ', ' + skip + ' জন আগে থেকেই ছিল' : ''));
+      persist(); renderAll(); checkAll(); toast(added + ' জন যোগ হয়েছে' + (skip ? ', ' + skip + ' জন আগে থেকেই ছিল' : ''));
     } catch (err) { toast('ফাইল পড়া যায়নি', 'warn'); }
   };
   fr.readAsArrayBuffer(file);
 }
-// sheet title follows the staff's division: "অন-স্পট - <ডিভিশন> বায়োডাটা"
 function sheetTitle(div) { return ('অন-স্পট - ' + (div || 'অনির্ধারিত') + ' বায়োডাটা').slice(0, 31); }
 function exportXlsx() {
   if (!records.length) { toast('কোনো তথ্য নেই', 'warn'); return; }
   if (typeof XLSX === 'undefined') { toast('এক্সেল লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন', 'warn'); return; }
-  const sheetLabel = sheetTitle(AUTH.div);
-  const dateVal = $('date').value || new Date().toISOString().slice(0, 10);
-  const [y, m, d] = dateVal.split('-');
-  const ds = `${d}/${m}/${y}`;
+  const sheetLabel = sheetTitle(AUTH.div), dateVal = $('date').value || new Date().toISOString().slice(0, 10), [y, m, d] = dateVal.split('-'), ds = `${d}/${m}/${y}`;
   const H = ['ক্র.নং', 'প্রার্থীর নাম', 'পিতা/স্বামীর নাম', 'লিঙ্গ', 'নিজ থানা', 'নিজ জেলা', 'মোবাইল নং'];
-  const body = records.map((r, i) => [B(String(i + 1).padStart(2, '0')), r.name, r.father, r.gender, r.thana, r.district, B(r.mobile || '')]);
+  const body = records.map((r, i) => [B(String(i + 1).padStart(2, '0')), r.name, r.father, r.gender, r.thana, r.district, fmtMob(r.mobile || '')]);
   const ws = XLSX.utils.aoa_to_sheet([[sheetLabel], ['', '', '', '', '', 'তারিখঃ', ds], H, ...body]);
   ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 6 } }];
   ws['!cols'] = [{ wch: 8 }, { wch: 24 }, { wch: 24 }, { wch: 9 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
-  const S = "'" + sheetLabel + "'!";
-  const cnt = (col, val) => `COUNTIF(${S}$${col}$4:$${col}$1000,"${val}")`;
-  const sum = [['বিবরণ', 'সংখ্যা'],
-    ['মোট প্রার্থী', { t: 'n', f: `COUNTA(${S}$B$4:$B$1000)`, v: records.length }],
-    ['মহিলা', { t: 'n', f: cnt('D', 'মহিলা'), v: records.filter(r => r.gender === 'মহিলা').length }],
-    ['পুরুষ', { t: 'n', f: cnt('D', 'পুরুষ'), v: records.filter(r => r.gender === 'পুরুষ').length }]];
-  const ws2 = XLSX.utils.aoa_to_sheet(sum);
-  ws2['!cols'] = [{ wch: 28 }, { wch: 12 }];
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, sheetLabel);
-  XLSX.utils.book_append_sheet(wb, ws2, 'সারাংশ');
-  XLSX.writeFile(wb, `${sheetLabel} ${ds.replace(/\//g, '-')}.xlsx`);
-  toast('এক্সেল ফাইল তৈরি হয়েছে ✓');
+  const S = "'" + sheetLabel + "'!", cnt = (col, val) => `COUNTIF(${S}$${col}$4:$${col}$1000,"${val}")`;
+  const sum = [['বিবরণ', 'সংখ্যা'], ['মোট প্রার্থী', { t: 'n', f: `COUNTA(${S}$B$4:$B$1000)`, v: records.length }], ['মহিলা', { t: 'n', f: cnt('D', 'মহিলা'), v: records.filter(r => r.gender === 'মহিলা').length }], ['পুরুষ', { t: 'n', f: cnt('D', 'পুরুষ'), v: records.filter(r => r.gender === 'পুরুষ').length }]];
+  const ws2 = XLSX.utils.aoa_to_sheet(sum); ws2['!cols'] = [{ wch: 28 }, { wch: 12 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheetLabel); XLSX.utils.book_append_sheet(wb, ws2, 'সারাংশ');
+  XLSX.writeFile(wb, `${sheetLabel} ${ds.replace(/\//g, '-')}.xlsx`); toast('এক্সেল ফাইল তৈরি হয়েছে ✓');
 }
 $('export').onclick = exportXlsx;
-
-// ===== settings: title and subtitle =====
-function applyHead() {
-  $('ttl').textContent = HEAD.title; $('stl').textContent = HEAD.sub;
-  $('t_in').value = HEAD.title; $('s_in').value = HEAD.sub;
-  document.title = HEAD.title;
-}
+function applyHead() { $('ttl').textContent = HEAD.title; $('stl').textContent = HEAD.sub; $('t_in').value = HEAD.title; $('s_in').value = HEAD.sub; document.title = HEAD.title; }
 function saveHead() {
   const t = $('t_in').value.trim(), s = $('s_in').value.trim();
   if (!t) { toast('শিরোনাম খালি রাখা যাবে না', 'warn'); return; }
-  HEAD = { title: t, sub: s };
-  try { localStorage.setItem('onspot_head', JSON.stringify(HEAD)); } catch (e) {}
-  applyHead(); toast('শিরোনাম আপডেট হয়েছে ✓');
+  HEAD = { title: t, sub: s }; try { localStorage.setItem('onspot_head', JSON.stringify(HEAD)); } catch (e) {} applyHead(); toast('শিরোনাম আপডেট হয়েছে ✓');
 }
 $('t_save').onclick = saveHead;
-
-// ===== init =====
-applyHead();
+$('learn_reset').onclick = () => { if (!confirm('শেখানো সব লিঙ্গ তথ্য মুছে যাবে। নিশ্চিত?')) return; try { localStorage.removeItem(LKEY); } catch (e) {} toast('শেখানো তথ্য মুছে ফেলা হয়েছে'); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+applyHead();
 </script>
 </body>
 </html>
