@@ -11,7 +11,7 @@
 :root{--bg:#eef0f3;--card:#fff;--tx:#1d2b3a;--mut:#5c6878;--bd:#d6dce4;--ac:#e8a317;--rec:#c0392b;--warn:#8a5200;--soft:#fbf1dc}
 @media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202b;--tx:#eef2f6;--mut:#9aa6b5;--bd:#2c3848;--ac:#f0b429;--warn:#ffc45c;--soft:#2a2a1f}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;padding-bottom:140px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;padding-bottom:84px}
 [hidden]{display:none!important}
 header{background:var(--card);border-bottom:1px solid var(--bd);padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
 header h1{font-size:19px;margin:0;flex:1}
@@ -39,6 +39,22 @@ button:disabled{opacity:.6}
 .toast{position:fixed;top:70px;left:50%;transform:translate(-50%,-8px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;z-index:9;max-width:90%;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .link{display:block;text-align:center;padding:13px;border-radius:12px;margin:10px 0;text-decoration:none;color:#1a1305;background:var(--ac);font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);z-index:6}
+.bar button{width:100%;min-height:44px;font-size:16px}
+#menu_btn{min-height:40px;padding:4px 12px;font-size:20px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:19}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(260px,80%);background:var(--card);border-left:1px solid var(--bd);padding:70px 14px 14px;transform:translateX(100%);transition:transform .25s ease;z-index:20;display:flex;flex-direction:column;gap:8px}
+.drawer.open{transform:none}
+.drawer button{width:100%;text-align:left;min-height:46px;font-size:16px}
+.drawer button.on{background:var(--ac);border-color:var(--ac);font-weight:700}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.grid4 div{border:1px solid var(--bd);border-radius:12px;padding:10px 4px;text-align:center}
+.grid4 b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.grid4 span{font-size:12px;color:var(--mut)}
+.dt{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
+.dt td,.dt th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
+.dt td:not(:first-child),.dt th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+h3.sec{font-size:15px;margin:14px 0 6px}
 </style>
 <link rel="manifest" href="manifest.json">
 </head>
@@ -46,6 +62,7 @@ button:disabled{opacity:.6}
 <header>
   <h1>অন-স্পট বায়োডাটা</h1>
   <span id="who" class="msg"></span>
+  <button id="menu_btn" hidden aria-label="মেনু">☰</button>
   <button id="logout" hidden>লগআউট</button>
 </header>
 <div id="toast" class="toast" role="status"></div>
@@ -118,15 +135,28 @@ button:disabled{opacity:.6}
       <a id="sheet" class="link" target="_blank" rel="noopener" hidden>আমার Google শিট খুলুন</a>
       <div id="rows"></div>
     </section>
+    <section data-v="dash" class="card" hidden>
+      <h2>ড্যাশবোর্ড</h2>
+      <div class="grid4">
+        <div><b id="d_tot">০</b><span>মোট</span></div>
+        <div><b id="d_m">০</b><span>পুরুষ</span></div>
+        <div><b id="d_f">০</b><span>মহিলা</span></div>
+        <div><b id="d_u">০</b><span>অনির্ধারিত</span></div>
+      </div>
+      <h3 class="sec">জেলা অনুযায়ী</h3><div id="d_dist"></div>
+      <h3 class="sec">থানা অনুযায়ী</h3><div id="d_thana"></div>
+    </section>
   </div>
 </main>
 
 <div id="bar" class="bar" hidden><button id="save" class="pri">সেভ করুন</button></div>
-<nav id="tabs" class="tabs" hidden>
+<div id="scrim" class="scrim" hidden></div>
+<aside id="drawer" class="drawer" aria-label="মেনু">
   <button data-t="entry" class="on">এন্ট্রি</button>
   <button data-t="search">খোঁজ</button>
   <button data-t="list">তালিকা</button>
-</nav>
+  <button data-t="dash">ড্যাশবোর্ড</button>
+</aside>
 
 <script>
 // ===== সেটআপ: Apps Script Web App URL এখানে বসান =====
@@ -199,7 +229,7 @@ async function login() {
 }
 
 function start() {
-  $('login').hidden = true; $('app').hidden = false; $('tabs').hidden = false; $('logout').hidden = false;
+  $('login').hidden = true; $('app').hidden = false; $('tabs').hidden = false; $('logout').hidden = false; $('menu_btn').hidden = false;
   $('who').textContent = (AUTH.name || AUTH.staff) + ' · ' + AUTH.div;
   $('div_lbl').textContent = AUTH.div;
   try { records = JSON.parse(localStorage.getItem(KEY()) || '[]'); } catch (e) { records = []; }
@@ -212,6 +242,9 @@ function start() {
 
 // ===== navigation =====
 function show(v) {
+  closeDrawer();
+  if (v === 'dash') renderDash();
+  document.querySelectorAll('.drawer button').forEach(b => b.classList.toggle('on', b.dataset.t === v));
   document.querySelectorAll('[data-v]').forEach(s => s.hidden = s.dataset.v !== v);
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === v));
   $('bar').hidden = v !== 'entry';
@@ -478,6 +511,29 @@ $('r_btn').onclick = async () => {
   } catch (e) { fail(e.message); }
   finally { $('r_btn').disabled = false; }
 };
+
+function closeDrawer() { $('drawer').classList.remove('open'); $('scrim').hidden = true; }
+$('menu_btn').onclick = () => { $('drawer').classList.add('open'); $('scrim').hidden = false; };
+$('scrim').onclick = closeDrawer;
+// ড্যাশবোর্ড: এই স্টাফের নিজের এন্ট্রি থেকে হিসাব
+function renderDash() {
+  const tot = records.length, m = records.filter(r => r.gender === 'পুরুষ').length, f = records.filter(r => r.gender === 'মহিলা').length;
+  $('d_tot').textContent = B(tot); $('d_m').textContent = B(m); $('d_f').textContent = B(f); $('d_u').textContent = B(tot - m - f);
+  const group = key => {
+    const g = {};
+    records.forEach(r => {
+      const k = r[key] || '(উল্লেখ নেই)';
+      g[k] = g[k] || { t: 0, m: 0, f: 0 };
+      g[k].t++; if (r.gender === 'পুরুষ') g[k].m++; if (r.gender === 'মহিলা') g[k].f++;
+    });
+    return Object.entries(g).sort((a, b) => b[1].t - a[1].t);
+  };
+  const tbl = rows => rows.length
+    ? `<table class="dt"><tr><th>নাম</th><th>মোট</th><th>পুরুষ</th><th>মহিলা</th></tr>${rows.map(([n, v]) => `<tr><td>${esc(n)}</td><td>${B(v.t)}</td><td>${B(v.m)}</td><td>${B(v.f)}</td></tr>`).join('')}</table>`
+    : '<p class="msg">তথ্য নেই</p>';
+  $('d_dist').innerHTML = tbl(group('district'));
+  $('d_thana').innerHTML = tbl(group('thana'));
+}
 </script>
 </body>
 </html>
