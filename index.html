@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2b3a">
+<title>অন-স্পট বায়োডাটা</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef0f3;--card:#fff;--tx:#1d2b3a;--mut:#5c6878;--bd:#d6dce4;--ac:#e8a317;--rec:#c0392b;--warn:#8a5200;--soft:#fbf1dc}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202b;--tx:#eef2f6;--mut:#9aa6b5;--bd:#2c3848;--ac:#f0b429;--warn:#ffc45c;--soft:#2a2a1f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;padding-bottom:140px}
+[hidden]{display:none!important}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1}
+main{max-width:600px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+input,select{width:100%;min-height:50px;font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px}.row input{flex:1;min-width:0}
+button{font:inherit;min-height:46px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#1a1305;font-weight:700}
+button.mic{flex:0 0 50px;width:50px;padding:0;font-size:20px}
+button.mic.on{background:var(--rec);border-color:var(--rec);color:#fff}
+button:disabled{opacity:.6}
+.msg{font-size:14px;color:var(--mut);margin:6px 0;min-height:1em}
+.warn{color:var(--warn)}.err{color:var(--rec);font-weight:600}
+.rec{border-bottom:1px solid var(--bd);padding:10px 0}
+.rec button{margin-top:6px;margin-right:6px;min-height:40px}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--bd);z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{border:0;border-radius:0;min-height:58px}
+.tabs button.on{font-weight:700;color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+.bar{position:fixed;left:0;right:0;bottom:58px;padding:8px 14px;background:var(--card);border-top:1px solid var(--bd);z-index:6}
+.bar button{width:100%;min-height:52px;font-size:17px}
+.toast{position:fixed;top:70px;left:50%;transform:translate(-50%,-8px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;z-index:9;max-width:90%;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.link{display:block;text-align:center;padding:13px;border-radius:12px;margin:10px 0;text-decoration:none;color:#1a1305;background:var(--ac);font-weight:700}
+</style>
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<header>
+  <h1>অন-স্পট বায়োডাটা</h1>
+  <span id="who" class="msg"></span>
+  <button id="logout" hidden>লগআউট</button>
+</header>
+<div id="toast" class="toast" role="status"></div>
+
+<main>
+  <section id="login" class="card">
+    <h2>লগইন</h2>
+    <label for="l_id">স্টাফ আইডি</label>
+    <input id="l_id" autocapitalize="characters" autocomplete="username">
+    <label for="l_pw">পাসওয়ার্ড</label>
+    <input id="l_pw" type="password" autocomplete="current-password">
+    <button id="l_btn" class="pri" style="width:100%;margin-top:14px">খুলুন</button>
+    <p id="l_msg" class="msg"></p>
+    <p class="msg" style="margin-top:12px"><a href="#" id="go_reg">প্রথমবার? নতুন নিবন্ধন করুন</a></p>
+    <div id="reg" hidden>
+      <h2 style="font-size:17px;margin:12px 0 8px">নতুন নিবন্ধন</h2>
+      <p class="msg">অ্যাডমিন আপনার স্টাফ আইডি তালিকায় যোগ করা থাকতে হবে।</p>
+      <label for="r_id">স্টাফ আইডি</label>
+      <input id="r_id" autocapitalize="characters" autocomplete="off">
+      <label for="r_pw">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+      <input id="r_pw" type="password" autocomplete="new-password">
+      <label for="r_pw2">পাসওয়ার্ড আবার লিখুন</label>
+      <input id="r_pw2" type="password" autocomplete="new-password">
+      <button id="r_btn" class="pri" style="width:100%;margin-top:14px">নিবন্ধন করুন</button>
+      <p id="r_msg" class="msg"></p>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <p id="sync_msg" class="msg"></p>
+
+    <section data-v="entry" class="card">
+      <p class="msg">ডিভিশন: <b id="div_lbl"></b></p>
+      <div id="edit_bar" class="msg" hidden>এডিট মোড: বদলে «আপডেট করুন» চাপুন <button id="cancel">বাতিল</button></div>
+
+      <label for="f_name">প্রার্থীর নাম *</label>
+      <div class="row"><input id="f_name" enterkeyhint="next"><button class="mic" data-mic="name" type="button" aria-label="নাম বলুন">🎙</button></div>
+      <p id="dup" class="msg warn"></p>
+
+      <label for="f_father">পিতা/স্বামীর নাম</label>
+      <div class="row"><input id="f_father" enterkeyhint="next"><button class="mic" data-mic="father" type="button" aria-label="পিতার নাম বলুন">🎙</button></div>
+
+      <label for="f_gender">লিঙ্গ</label>
+      <select id="f_gender"><option value="">নাম দেখে ঠিক হবে</option><option>মহিলা</option><option>পুরুষ</option></select>
+
+      <label for="f_mobile">মোবাইল নম্বর</label>
+      <div class="row"><input id="f_mobile" inputmode="tel" placeholder="017XXXXXXXX" enterkeyhint="next"><button class="mic" data-mic="mobile" type="button" aria-label="মোবাইল নম্বর বলুন">🎙</button></div>
+      <p id="mob_msg" class="msg"></p>
+
+      <label for="f_thana">নিজ থানা</label>
+      <div class="row"><input id="f_thana" list="thana_list" enterkeyhint="next"><button class="mic" data-mic="thana" type="button" aria-label="থানা বলুন">🎙</button></div>
+      <datalist id="thana_list"></datalist>
+
+      <label for="f_district">নিজ জেলা</label>
+      <div class="row"><input id="f_district" list="district_list" enterkeyhint="next"><button class="mic" data-mic="district" type="button" aria-label="জেলা বলুন">🎙</button></div>
+      <datalist id="district_list"></datalist>
+    </section>
+
+    <section data-v="search" class="card" hidden>
+      <h2>মোবাইল নম্বর দিয়ে খুঁজুন</h2>
+      <div class="row"><input id="q" inputmode="tel" placeholder="নম্বর লিখুন"><button class="mic" data-mic="search" type="button" aria-label="নম্বর বলুন">🎙</button></div>
+      <div id="q_res"></div>
+    </section>
+
+    <section data-v="list" class="card" hidden>
+      <h2>জমাকৃত তালিকা (<span id="count">০</span>)</h2>
+      <label for="date">এক্সপোর্টের তারিখ</label>
+      <input id="date" type="date">
+      <button id="export" class="pri" style="width:100%;margin-top:10px">Excel এক্সপোর্ট</button>
+      <a id="sheet" class="link" target="_blank" rel="noopener" hidden>আমার Google শিট খুলুন</a>
+      <div id="rows"></div>
+    </section>
+  </div>
+</main>
+
+<div id="bar" class="bar" hidden><button id="save" class="pri">সেভ করুন</button></div>
+<nav id="tabs" class="tabs" hidden>
+  <button data-t="entry" class="on">এন্ট্রি</button>
+  <button data-t="search">খোঁজ</button>
+  <button data-t="list">তালিকা</button>
+</nav>
+
+<script>
+// ===== সেটআপ: Apps Script Web App URL এখানে বসান =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbyb1HBt8DJq5hgdivnxSmquFVjkwKtVhRNwKFXNrLcvgAO76BqTjQJOEf9jCQY8ZGUK1w/exec';
+
+const $ = id => document.getElementById(id);
+const BN = '০১২৩৪৫৬৭৮৯';
+const B = s => String(s ?? '').replace(/\d/g, d => BN[d]);
+const A = s => String(s ?? '').replace(/[০-৯]/g, c => BN.indexOf(c));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NUMW = {'শূন্য':'0','এক':'1','দুই':'2','তিন':'3','চার':'4','পাঁচ':'5','ছয়':'6','সাত':'7','আট':'8','নয়':'9','zero':'0','one':'1','two':'2','three':'3','four':'4','five':'5','six':'6','seven':'7','eight':'8','nine':'9'};
+const digits = s => A(s).split(/\s+/).map(w => NUMW[w] ?? NUMW[w.toLowerCase()] ?? w).join('').replace(/\D/g, '').replace(/^880/, '0');
+const ERR = {unknown_id: 'এই আইডি তালিকায় নেই। অ্যাডমিনকে জানান', already_registered: 'এই আইডি আগেই নিবন্ধিত। পাসওয়ার্ড ভুলে গেলে অ্যাডমিনকে জানান', bad_password: 'স্টাফ আইডি বা পাসওয়ার্ড ভুল', locked: 'অনেকবার ভুল হয়েছে, ১৫ মিনিট পর আবার চেষ্টা করুন'};
+const THANA = ['পটিয়া','বাঁশখালী','আনোয়ারা','চন্দনাইশ','বোয়ালখালী','রাউজান','হাটহাজারী','ফটিকছড়ি','সীতাকুণ্ড','মিরসরাই','সাতকানিয়া','লোহাগারা','রাঙ্গুনিয়া','কর্ণফুলী','পাহাড়তলী','চান্দগাঁও','ডবলমুরিং','বায়েজিদ','খুলশী','পতেঙ্গা','কোতোয়ালী','চকবাজার','বন্দর','সদরঘাট'];
+const DIVS = {
+  'চট্টগ্রাম': ['চট্টগ্রাম','কক্সবাজার','রাঙ্গামাটি','খাগড়াছড়ি','বান্দরবান','ফেনী','নোয়াখালী','লক্ষ্মীপুর','কুমিল্লা','ব্রাহ্মণবাড়িয়া','চাঁদপুর'],
+  'ঢাকা': ['ঢাকা','ফরিদপুর','গাজীপুর','গোপালগঞ্জ','কিশোরগঞ্জ','মাদারীপুর','মানিকগঞ্জ','মুন্সীগঞ্জ','নারায়ণগঞ্জ','নরসিংদী','রাজবাড়ী','শরীয়তপুর','টাঙ্গাইল'],
+  'রাজশাহী': ['রাজশাহী','বগুড়া','চাঁপাইনবাবগঞ্জ','জয়পুরহাট','নওগাঁ','নাটোর','পাবনা','সিরাজগঞ্জ'],
+  'খুলনা': ['খুলনা','বাগেরহাট','চুয়াডাঙ্গা','যশোর','ঝিনাইদহ','কুষ্টিয়া','মাগুরা','মেহেরপুর','নড়াইল','সাতক্ষীরা'],
+  'বরিশাল': ['বরিশাল','ভোলা','বরগুনা','পটুয়াখালী','পিরোজপুর','ঝালকাঠি'],
+  'সিলেট': ['সিলেট','হবিগঞ্জ','মৌলভীবাজার','সুনামগঞ্জ'],
+  'রংপুর': ['রংপুর','দিনাজপুর','গাইবান্ধা','কুড়িগ্রাম','লালমনিরহাট','নীলফামারী','পঞ্চগড়','ঠাকুরগাঁও'],
+  'ময়মনসিংহ': ['ময়মনসিংহ','জামালপুর','নেত্রকোণা','শেরপুর']
+};
+const FEM = ['বেগম','খাতুন','মোছা','মোসা','মোছাম্মৎ','মোসাম্মৎ','মিসেস','বিবি','নেছা','রানী','সুলতানা','পারভীন','ফাতেমা','আয়েশা','খাদিজা','রহিমা','নাসরিন','শিরিন','ইয়াসমিন'];
+const MAL = ['মোহাম্মদ','মুহাম্মদ','মো','আব্দুল','আবদুল','আবু','হাজী','শেখ','মিয়া','উল্লাহ','রহমান','হোসেন','আলী','উদ্দিন','আহমেদ','আহমদ','ইসলাম','কামাল','করিম','রহিম','হাসান','মাহমুদ','খান','সরকার'];
+const IDS = {name:'f_name', father:'f_father', gender:'f_gender', mobile:'f_mobile', thana:'f_thana', district:'f_district'};
+
+// ===== state: nothing is stored about identity; password lives only in this tab's memory =====
+let AUTH = {}, records = [], editIdx = -1, genderTouched = false;
+let busy = false, again = false, timer = null;
+const KEY = () => 'onspot_bd:' + AUTH.staff;
+const DKEY = () => 'onspot_del:' + AUTH.staff;
+const uid = () => AUTH.staff + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const fmt = s => String(s ?? '').trim().replace(/\s+/g, ' ').replace(/^(মোহাম্মদ|মুহাম্মদ|মোহাম্মেদ|মুহম্মদ|মো)\s/, 'মোঃ ');
+const nrm = s => String(s).replace(/\u09c0/g, '\u09bf').replace(/\u09c2/g, '\u09c1').replace(/[\u0981-\u0983\u09BC\u09CD\s.,?!]/g, '');
+
+function toast(msg, kind) {
+  const t = $('toast'); t.textContent = msg; t.style.color = kind === 'warn' ? '#fbbf24' : '';
+  t.classList.add('show'); clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function setSync(msg, kind) { const el = $('sync_msg'); el.textContent = msg; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+// ===== server =====
+async function api(body) {
+  if (API_URL.startsWith('PASTE')) throw new Error('সেটআপ বাকি: API_URL বসানো হয়নি');
+  let r;
+  try {
+    r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  } catch (e) { throw new Error('ইন্টারনেট সংযোগ নেই বা সার্ভার পাওয়া যায়নি'); }
+  const j = await r.json();
+  if (!j.ok) { const e = new Error(ERR[j.error] || j.error || 'সার্ভার ত্রুটি'); e.code = j.error; throw e; }
+  return j;
+}
+
+// ===== login =====
+async function login() {
+  const staff = $('l_id').value.trim(), pw = $('l_pw').value;
+  if (!staff || !pw) { $('l_msg').textContent = 'স্টাফ আইডি ও পাসওয়ার্ড দিন'; $('l_msg').className = 'msg err'; return; }
+  $('l_msg').textContent = 'যাচাই হচ্ছে…'; $('l_msg').className = 'msg'; $('l_btn').disabled = true;
+  try {
+    const j = await api({ action: 'login', staff, pw });
+    AUTH = { staff: j.id, pw, div: j.div, name: j.name, url: j.url };
+    $('l_pw').value = '';
+    start();
+  } catch (e) {
+    $('l_msg').textContent = '✗ ' + e.message; $('l_msg').className = 'msg err';
+  } finally { $('l_btn').disabled = false; }
+}
+
+function start() {
+  $('login').hidden = true; $('app').hidden = false; $('tabs').hidden = false; $('logout').hidden = false;
+  $('who').textContent = (AUTH.name || AUTH.staff) + ' · ' + AUTH.div;
+  $('div_lbl').textContent = AUTH.div;
+  try { records = JSON.parse(localStorage.getItem(KEY()) || '[]'); } catch (e) { records = []; }
+  records.forEach(r => { if (!r.uid) r.uid = uid(); });
+  if (AUTH.url) { $('sheet').href = AUTH.url; $('sheet').hidden = false; }
+  $('date').value = new Date().toISOString().slice(0, 10);
+  show('entry'); renderAll(); check();
+  if (localStorage.getItem('onspot_pending')) scheduleSync();
+}
+
+// ===== navigation =====
+function show(v) {
+  document.querySelectorAll('[data-v]').forEach(s => s.hidden = s.dataset.v !== v);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === v));
+  $('bar').hidden = v !== 'entry';
+  window.scrollTo(0, 0);
+}
+
+// ===== voice: one field per tap, fresh permission-free start on https =====
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, micKey = null;
+function stopMic() {
+  const r = rec; rec = null; micKey = null;
+  if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} }
+  document.querySelectorAll('.mic.on').forEach(b => b.classList.remove('on'));
+}
+function mic(key) {
+  if (micKey === key) return stopMic();
+  stopMic();
+  if (!window.isSecureContext) return toast('ভয়েসের জন্য https লিংকে খুলুন', 'warn');
+  if (!SR) return toast('এই ব্রাউজারে ভয়েস নেই। কিবোর্ডের মাইক ব্যবহার করুন', 'warn');
+  const r = new SR();
+  r.lang = 'bn-BD'; r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
+  r.onresult = e => { const alts = [...e.results[0]].map(x => x.transcript); stopMic(); fill(key, alts); };
+  r.onerror = e => {
+    stopMic();
+    const m = (e.error === 'not-allowed' || e.error === 'service-not-allowed') ? 'মাইকের অনুমতি দিন (ঠিকানার বারের তালা আইকন)'
+      : e.error === 'no-speech' ? 'কিছু শোনা যায়নি, আবার চাপুন' : 'শোনা যায়নি, আবার চাপুন';
+    toast(m, 'warn');
+  };
+  r.onend = () => { if (micKey === key) stopMic(); };
+  rec = r; micKey = key;
+  document.querySelector(`[data-mic="${key}"]`).classList.add('on');
+  try { r.start(); } catch (e) { stopMic(); }
+}
+function pickFrom(list, cs) {
+  for (const a of list) {
+    const x = nrm(a); if (!x) continue;
+    const c = cs.find(c => nrm(c) === x) || cs.find(c => { const y = nrm(c); return y.length > 1 && (x.includes(y) || y.includes(x)); });
+    if (c) return c;
+  }
+  return null;
+}
+function fill(key, alts) {
+  const list = alts.map(t => A(t).replace(/[।,?!.]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (!list.length) return toast('শোনা যায়নি, আবার চাপুন', 'warn');
+  let v = list[0];
+  if (key === 'mobile' || key === 'search') v = list.map(digits).find(x => x.length === 11) || digits(list[0]);
+  else if (key === 'thana' || key === 'district') v = pickFrom(list, cands(key)) || v.replace(/\s*(থানা|জেলা)$/, '');
+  else if (key === 'name') v = v.replace(/^(প্রার্থীর নাম|নাম)\s+/, '');
+  else if (key === 'father') v = v.replace(/^(পিতার নাম|স্বামীর নাম|পিতা|স্বামী)\s+/, '');
+  if (key === 'search') { $('q').value = B(v); return searchMobile(); }
+  $(IDS[key]).value = key === 'mobile' ? B(v) : fmt(v);
+  if (key === 'name' && !genderTouched) $('f_gender').value = guessGender(v);
+  check();
+}
+
+// ===== suggestions limited to the staff's own division =====
+function cands(key) {
+  const base = key === 'district' ? (DIVS[AUTH.div] || []) : (AUTH.div === 'চট্টগ্রাম' ? THANA : []);
+  return [...new Set([...base, ...records.map(r => r[key]).filter(Boolean)])];
+}
+function refreshLists() {
+  $('thana_list').innerHTML = cands('thana').map(v => `<option value="${esc(v)}">`).join('');
+  $('district_list').innerHTML = cands('district').map(v => `<option value="${esc(v)}">`).join('');
+}
+
+// ===== gender guess from name =====
+function guessGender(n) {
+  const w = fmt(n).split(/\s+/).filter(Boolean);
+  let f = 0, m = 0;
+  for (const x of w) { if (FEM.includes(x)) f += 2; if (MAL.includes(x)) m += 2; }
+  const last = w[w.length - 1] || '';
+  if (/(উল্লাহ|হোসেন|রহমান|উদ্দিন|আহমদ|আহমেদ|ইসলাম|মিয়া|খান|আলী|কামাল|হক|সরকার)$/.test(last)) m++;
+  else if (/[াী]$/.test(last)) f++;
+  return f === m ? '' : f > m ? 'মহিলা' : 'পুরুষ';
+}
+
+// ===== checks =====
+function check() {
+  const m = digits($('f_mobile').value), mm = $('mob_msg');
+  mm.textContent = ''; mm.className = 'msg';
+  if (m && m.length !== 11) { mm.textContent = '✗ মোবাইল নম্বর ১১ সংখ্যার হতে হবে'; mm.className = 'msg err'; }
+  else if (m) {
+    const d = records.find((x, j) => x.mobile === m && j !== editIdx);
+    if (d) { mm.textContent = '⚠ এই মোবাইল আগে থেকেই আছে: ' + d.name; mm.className = 'msg err'; }
+  }
+  const n = fmt($('f_name').value), f = fmt($('f_father').value);
+  const dup = n && records.find((x, j) => j !== editIdx && x.name === n && (x.father || '') === f);
+  $('dup').textContent = dup ? '⚠ এই নাম ও পিতার নামে আগে একজন আছেন। যাচাই করে সেভ করুন' : '';
+  refreshLists();
+}
+
+// ===== save / edit / delete =====
+function resetForm() {
+  editIdx = -1; genderTouched = false;
+  for (const id of Object.values(IDS)) $(id).value = '';
+  $('edit_bar').hidden = true; $('save').textContent = 'সেভ করুন';
+  check();
+}
+function startEdit(i) {
+  const r = records[i]; if (!r) return;
+  resetForm(); editIdx = i; genderTouched = true;
+  for (const k of Object.keys(IDS)) $(IDS[k]).value = k === 'mobile' ? B(r.mobile || '') : (r[k] || '');
+  $('edit_bar').hidden = false; $('save').textContent = 'আপডেট করুন';
+  show('entry'); check();
+}
+function saveRec() {
+  const name = fmt($('f_name').value), mobile = digits($('f_mobile').value);
+  if (!name) return toast('প্রার্থীর নাম দিন', 'warn');
+  if (mobile && mobile.length !== 11) return toast('মোবাইল নম্বর সঠিক নয়', 'warn');
+  if (mobile && records.some((x, j) => x.mobile === mobile && j !== editIdx)) return toast('এই মোবাইল আগে থেকেই আছে, সেভ হয়নি', 'warn');
+  const r = {
+    name, father: fmt($('f_father').value), gender: $('f_gender').value || guessGender(name),
+    thana: fmt($('f_thana').value), district: fmt($('f_district').value),
+    mobile, div: AUTH.div, by: AUTH.staff, at: Date.now()
+  };
+  const wasEdit = editIdx >= 0;
+  if (wasEdit) records[editIdx] = { ...records[editIdx], ...r };
+  else { r.uid = uid(); records.push(r); }
+  const keep = { thana: r.thana, district: r.district };
+  persist(); resetForm();
+  if (!wasEdit) { $('f_thana').value = keep.thana; $('f_district').value = keep.district; check(); }
+  renderAll();
+  toast(wasEdit ? 'আপডেট হয়েছে ✓' : 'সংরক্ষিত হয়েছে ✓');
+  $('f_name').focus();
+}
+function getDel() { try { return JSON.parse(localStorage.getItem(DKEY()) || '[]'); } catch (e) { return []; } }
+function delRec(i, btn) {
+  if (!btn.dataset.arm) {
+    btn.dataset.arm = '1'; btn.textContent = 'নিশ্চিত?';
+    setTimeout(() => { if (btn.isConnected) { delete btn.dataset.arm; btn.textContent = '✕'; } }, 3000);
+    return;
+  }
+  const r = records[i];
+  if (r && r.uid) { const d = getDel(); if (!d.includes(r.uid)) d.push(r.uid); localStorage.setItem(DKEY(), JSON.stringify(d)); }
+  records.splice(i, 1);
+  if (i === editIdx) resetForm(); else if (i < editIdx) editIdx--;
+  persist(); renderAll(); check();
+}
+function persist() {
+  try { localStorage.setItem(KEY(), JSON.stringify(records)); } catch (e) {}
+  scheduleSync();
+}
+
+// ===== sync: one request at a time; deletes cleared only after the server confirms =====
+function scheduleSync() {
+  try { localStorage.setItem('onspot_pending', '1'); } catch (e) {}
+  clearTimeout(timer); timer = setTimeout(syncNow, 1200);
+}
+async function syncNow() {
+  if (!AUTH.pw) return;
+  if (!navigator.onLine) { setSync('ইন্টারনেট নেই। সংযোগ এলে নিজে থেকেই যাবে', 'warn'); return; }
+  if (busy) { again = true; return; }
+  busy = true; setSync('Google Drive-এ পাঠানো হচ্ছে…');
+  try {
+    const sent = getDel();
+    await api({ action: 'sync', staff: AUTH.staff, pw: AUTH.pw, records, deleted: sent });
+    const rest = getDel().filter(u => !sent.includes(u));
+    localStorage.setItem(DKEY(), JSON.stringify(rest));
+    localStorage.removeItem('onspot_pending');
+    setSync('Google Drive-এ জমা হয়েছে ✓ (' + B(records.length) + ' জন)');
+  } catch (e) {
+    if (e.code === 'bad_password') setSync('পাসওয়ার্ড বদলেছে বা ভুল। লগআউট করে আবার ঢুকুন', 'warn');
+    else setSync('পাঠানো যায়নি: ' + e.message + '। পরে আবার হবে', 'warn');
+  } finally {
+    busy = false;
+    if (again) { again = false; scheduleSync(); }
+  }
+}
+window.addEventListener('online', () => { if (AUTH.pw && localStorage.getItem('onspot_pending')) syncNow(); });
+
+// ===== list / search =====
+function renderAll() {
+  $('count').textContent = B(records.length);
+  $('rows').innerHTML = records.length
+    ? records.map((r, i) => `<div class="rec"><b>${B(String(i + 1).padStart(2, '0'))}. ${esc(r.name)}</b>
+        <div class="msg">${esc(r.father)}${r.gender ? ' — ' + esc(r.gender) : ''} · ${esc(r.thana)}, ${esc(r.district)} · ${B(r.mobile || '')}</div>
+        <button data-e="${i}" type="button">এডিট</button><button data-d="${i}" type="button" aria-label="মুছুন">✕</button></div>`).join('')
+    : '<p class="msg">এখনো কেউ সেভ হয়নি</p>';
+}
+function searchMobile() {
+  const q = digits($('q').value), box = $('q_res');
+  if (!q) { box.innerHTML = ''; return; }
+  const hits = records.map((r, i) => ({ r, i })).filter(({ r }) => (r.mobile || '').includes(q));
+  box.innerHTML = hits.length
+    ? hits.map(({ r, i }) => `<div class="rec"><b>${esc(r.name)}</b><div class="msg">${esc(r.father)} · ${esc(r.thana)}, ${esc(r.district)} · ${B(r.mobile || '')}</div><button data-e="${i}" type="button">এডিট</button></div>`).join('')
+    : '<p class="msg">এই নম্বরে কেউ নেই</p>';
+}
+
+// ===== Excel export (this staff's own entries only) =====
+function exportXlsx() {
+  if (!records.length) return toast('কোনো তথ্য নেই', 'warn');
+  if (typeof XLSX === 'undefined') return toast('এক্সেল লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন', 'warn');
+  const label = ('অন-স্পট - ' + AUTH.div + ' বায়োডাটা').slice(0, 31);
+  const [y, m, d] = ($('date').value || new Date().toISOString().slice(0, 10)).split('-');
+  const ds = `${d}/${m}/${y}`;
+  const H = ['ক্র.নং', 'প্রার্থীর নাম', 'পিতা/স্বামীর নাম', 'লিঙ্গ', 'নিজ থানা', 'নিজ জেলা', 'মোবাইল নং'];
+  const body = records.map((r, i) => [B(String(i + 1).padStart(2, '0')), r.name, r.father, r.gender, r.thana, r.district, B(r.mobile || '')]);
+  const ws = XLSX.utils.aoa_to_sheet([[label], ['', '', '', '', '', 'তারিখঃ', ds], H, ...body]);
+  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 6 } }];
+  ws['!cols'] = [8, 24, 24, 9, 14, 14, 14].map(w => ({ wch: w }));
+  const S = "'" + label + "'!";
+  const cnt = (c, v) => `COUNTIF(${S}$${c}$4:$${c}$1000,"${v}")`;
+  const sum = [['বিবরণ', 'সংখ্যা'],
+    ['মোট প্রার্থী', { t: 'n', f: `COUNTA(${S}$B$4:$B$1000)`, v: records.length }],
+    ['মহিলা', { t: 'n', f: cnt('D', 'মহিলা'), v: records.filter(r => r.gender === 'মহিলা').length }],
+    ['পুরুষ', { t: 'n', f: cnt('D', 'পুরুষ'), v: records.filter(r => r.gender === 'পুরুষ').length }]];
+  const ws2 = XLSX.utils.aoa_to_sheet(sum);
+  ws2['!cols'] = [{ wch: 28 }, { wch: 12 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, label);
+  XLSX.utils.book_append_sheet(wb, ws2, 'সারাংশ');
+  XLSX.writeFile(wb, `${label} ${ds.replace(/\//g, '-')}.xlsx`);
+  toast('Excel ফাইল তৈরি হয়েছে ✓');
+}
+
+// ===== wiring =====
+$('l_btn').onclick = login;
+$('l_pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('logout').onclick = () => location.reload();
+$('save').onclick = saveRec;
+$('cancel').onclick = () => { resetForm(); };
+$('export').onclick = exportXlsx;
+$('q').addEventListener('input', () => { $('q').value = B(digits($('q').value)); searchMobile(); });
+['f_name', 'f_father', 'f_mobile', 'f_thana', 'f_district'].forEach(id => $(id).addEventListener('input', () => {
+  if (id === 'f_mobile') $('f_mobile').value = B(digits($('f_mobile').value));
+  if (id === 'f_name' && !genderTouched) $('f_gender').value = guessGender($('f_name').value);
+  check();
+}));
+$('f_gender').addEventListener('change', () => { genderTouched = true; });
+document.getElementById('app').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  e.preventDefault();
+  const list = [...document.querySelectorAll('[data-v="entry"] input, [data-v="entry"] select')];
+  const next = list[list.indexOf(e.target) + 1];
+  if (next) next.focus(); else $('save').focus();
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, #tabs button');
+  if (!t) return;
+  if (t.dataset.mic) return mic(t.dataset.mic);
+  if (t.dataset.t) return show(t.dataset.t);
+  if (t.dataset.e !== undefined) return startEdit(+t.dataset.e);
+  if (t.dataset.d !== undefined) return delRec(+t.dataset.d, t);
+});
+$('f_father').addEventListener('change', () => { $('f_father').value = fmt($('f_father').value); check(); });
+$('f_name').addEventListener('change', () => { $('f_name').value = fmt($('f_name').value); check(); });
+$('f_thana').addEventListener('change', () => { $('f_thana').value = fmt($('f_thana').value); });
+$('f_district').addEventListener('change', () => { $('f_district').value = fmt($('f_district').value); });
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+$('go_reg').onclick = e => { e.preventDefault(); $('reg').hidden = !$('reg').hidden; };
+$('r_btn').onclick = async () => {
+  const id = $('r_id').value.trim(), p1 = $('r_pw').value, p2 = $('r_pw2').value, m = $('r_msg');
+  const fail = t => { m.textContent = '✗ ' + t; m.className = 'msg err'; };
+  if (!id || !p1) return fail('স্টাফ আইডি ও পাসওয়ার্ড দিন');
+  if (p1.length < 6) return fail('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');
+  if (p1 !== p2) return fail('দুটি পাসওয়ার্ড মিলছে না');
+  $('r_btn').disabled = true; m.textContent = 'নিবন্ধন হচ্ছে…'; m.className = 'msg';
+  try {
+    await api({action: 'register', staff: id, newPw: p1});
+    m.textContent = '✓ নিবন্ধন সফল। এখন আইডি ও এই পাসওয়ার্ড দিয়ে খুলুন।'; m.className = 'msg';
+    $('r_pw').value = ''; $('r_pw2').value = '';
+    $('reg').hidden = true; $('l_id').value = id; $('l_msg').textContent = '';
+  } catch (e) { fail(e.message); }
+  finally { $('r_btn').disabled = false; }
+};
+</script>
+</body>
+</html>

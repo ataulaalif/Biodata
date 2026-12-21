@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ড্যাশবোর্ড – অন-স্পট</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f3;--card:#fff;--tx:#1d2b3a;--mut:#5c6878;--bd:#d6dce4;--ac:#e8a317;--rec:#c0392b;--soft:#fbf1dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Hind Siliguri",system-ui,sans-serif;padding:14px}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:0 auto 14px;max-width:980px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
+input{font:inherit;padding:8px 10px;border:1.5px solid var(--bd);border-radius:10px;min-height:40px;width:100%;background:#fff;color:var(--tx)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+button{font:inherit;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#1a1305;font-weight:700}
+button.danger{color:var(--rec)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;max-width:980px;margin:0 auto 14px}
+.tabs button.on{background:var(--ac);border-color:var(--ac);font-weight:700}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.msg{color:var(--mut);font-size:14px;margin:8px 0;min-height:1em}
+.err{color:var(--rec);font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);vertical-align:middle}
+th{color:var(--mut);font-weight:500}
+.pwbox{background:var(--soft);padding:10px;border-radius:10px;margin-top:8px;font-weight:600}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<section id="gate" class="card" style="max-width:440px" hidden>
+  <div id="setup" hidden>
+    <h1>প্রথমবার সেটআপ</h1>
+    <p class="msg">আপনার মাস্টার পাসওয়ার্ড এখানে সেট করুন। এটি কোথাও কোডে লেখা হবে না।</p>
+    <div id="code_wrap" hidden><label for="s_code">সেটআপ কোড</label><input id="s_code" type="password"></div>
+    <label for="s_pw">মাস্টার পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="s_pw" type="password" autocomplete="new-password">
+    <label for="s_pw2">আবার লিখুন</label><input id="s_pw2" type="password" autocomplete="new-password">
+    <button id="s_btn" class="pri" style="width:100%;margin-top:14px">সেট করুন</button>
+  </div>
+  <div id="login" hidden>
+    <h1>মাস্টার লগইন</h1>
+    <label for="a_pw">মাস্টার পাসওয়ার্ড</label><input id="a_pw" type="password">
+    <button id="a_btn" class="pri" style="width:100%;margin-top:14px">খুলুন</button>
+  </div>
+  <p id="g_msg" class="msg"></p>
+</section>
+
+<div id="dash" hidden>
+  <section class="card head">
+    <div>
+      <h1 id="o_name">আপনার নাম</h1>
+      <div class="msg" id="o_line"></div>
+    </div>
+    <button id="logout">লগআউট</button>
+  </section>
+
+  <nav class="tabs">
+    <button data-t="profile" class="on">প্রোফাইল</button>
+    <button data-t="staff">স্টাফ</button>
+    <button data-t="log">লগ</button>
+    <button data-t="security">নিরাপত্তা</button>
+  </nav>
+
+  <section class="card" data-v="profile">
+    <h2>আপনার তথ্য</h2>
+    <label for="p_name">নাম</label><input id="p_name">
+    <label for="p_mobile">মোবাইল নম্বর</label><input id="p_mobile" inputmode="tel">
+    <label for="p_addr">ঠিকানা</label><input id="p_addr">
+    <button id="p_save" class="pri" style="margin-top:12px">সেভ করুন</button>
+    <p id="p_msg" class="msg"></p>
+  </section>
+
+  <section class="card" data-v="staff" hidden>
+    <h2>স্টাফ যোগ বা আপডেট</h2>
+    <p class="msg">আইডি আগে থেকে থাকলে তথ্য আপডেট হবে, না থাকলে নতুন স্টাফ যোগ হবে। স্টাফ নিজে পাসওয়ার্ড দিয়ে নিবন্ধন করবেন।</p>
+    <div class="grid">
+      <div><label for="f_id">স্টাফ আইডি</label><input id="f_id"></div>
+      <div><label for="f_name">নাম</label><input id="f_name"></div>
+      <div><label for="f_div">ডিভিশন</label><input id="f_div"></div>
+      <div><label for="f_gmail">Gmail</label><input id="f_gmail"></div>
+    </div>
+    <button id="f_save" class="pri" style="margin-top:12px">সেভ করুন</button>
+    <p id="f_msg" class="msg"></p>
+    <h2 style="margin-top:18px">স্টাফ তালিকা</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>আইডি</th><th>নাম</th><th>ডিভিশন</th><th>Gmail</th><th>পাসওয়ার্ড</th><th>লগইন</th><th>শেষ লগইন</th><th>শেষ সিঙ্ক</th><th></th></tr></thead>
+      <tbody id="staff_rows"></tbody>
+    </table></div>
+    <div id="reset_out" class="pwbox" hidden></div>
+  </section>
+
+  <section class="card" data-v="log" hidden>
+    <h2>সাম্প্রতিক কার্যক্রম</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>সময়</th><th>আইডি</th><th>কাজ</th><th>ফল</th></tr></thead>
+      <tbody id="log_rows"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card" data-v="security" hidden>
+    <h2>মাস্টার পাসওয়ার্ড বদলান</h2>
+    <label for="c_new">নতুন মাস্টার পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="c_new" type="password" autocomplete="new-password">
+    <label for="c_new2">আবার লিখুন</label><input id="c_new2" type="password" autocomplete="new-password">
+    <button id="c_save" class="pri" style="margin-top:12px">পাসওয়ার্ড বদলান</button>
+    <p id="c_msg" class="msg"></p>
+  </section>
+</div>
+
+<script>
+// ===== Apps Script Web App URL =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbyb1HBt8DJq5hgdivnxSmquFVjkwKtVhRNwKFXNrLcvgAO76BqTjQJOEf9jCQY8ZGUK1w/exec';
+let MPW = '';   // মাস্টার পাসওয়ার্ড শুধু এই ট্যাবের মেমরিতে থাকে, কোথাও সেভ হয় না
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when = s => s ? new Date(s).toLocaleString('bn-BD') : '—';
+const ERR = {
+  bad_password: 'মাস্টার পাসওয়ার্ড ভুল', locked: 'অনেকবার ভুল হয়েছে, ১৫ মিনিট পর চেষ্টা করুন',
+  already_setup: 'মাস্টার পাসওয়ার্ড আগেই সেট হয়েছে', bad_setup_code: 'সেটআপ কোড ভুল', unknown: 'এই আইডি পাওয়া যায়নি'
+};
+
+async function api(body) {
+  let r;
+  try { r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)}); }
+  catch (e) { throw new Error('সংযোগ নেই বা সার্ভার পাওয়া যায়নি'); }
+  const j = await r.json();
+  if (!j.ok) throw new Error(ERR[j.error] || j.error || 'সার্ভার ত্রুটি');
+  return j;
+}
+const say = (id, t, err) => { const el = $(id); el.textContent = t; el.className = 'msg' + (err ? ' err' : ''); };
+
+// ----- start: setup or login -----
+(async () => {
+  try {
+    const st = await api({action: 'admin_status'});
+    $('gate').hidden = false;
+    if (!st.setup) { $('setup').hidden = false; $('code_wrap').hidden = !st.needCode; }
+    else $('login').hidden = false;
+  } catch (e) { $('gate').hidden = false; $('login').hidden = false; say('g_msg', '✗ ' + e.message, true); }
+})();
+
+$('s_btn').onclick = async () => {
+  const p1 = $('s_pw').value, p2 = $('s_pw2').value;
+  if (p1.length < 8) return say('g_msg', '✗ কমপক্ষে ৮ অক্ষর দিন', true);
+  if (p1 !== p2) return say('g_msg', '✗ দুটি পাসওয়ার্ড মিলছে না', true);
+  try {
+    await api({action: 'admin_setup', newPw: p1, setupCode: $('s_code').value});
+    MPW = p1; $('setup').hidden = true; await load();
+  } catch (e) { say('g_msg', '✗ ' + e.message, true); }
+};
+$('a_btn').onclick = async () => {
+  MPW = $('a_pw').value;
+  if (!MPW) return;
+  try { await load(); $('a_pw').value = ''; }
+  catch (e) { MPW = ''; say('g_msg', '✗ ' + e.message, true); }
+};
+$('a_pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('a_btn').click(); });
+$('logout').onclick = () => location.reload();
+
+// ----- load dashboard -----
+async function load() {
+  const j = await api({action: 'admin_list', pw: MPW});
+  const o = j.owner || {};
+  $('o_name').textContent = o.name || 'আপনার নাম (প্রোফাইল ট্যাবে লিখুন)';
+  $('o_line').textContent = [o.mobile, o.address].filter(Boolean).join(' · ');
+  $('p_name').value = o.name || ''; $('p_mobile').value = o.mobile || ''; $('p_addr').value = o.address || '';
+  $('staff_rows').innerHTML = j.staff.length ? j.staff.map(s => `<tr>
+      <td><b>${esc(s.id)}</b></td><td>${esc(s.name)}</td><td>${esc(s.div)}</td><td>${esc(s.gmail)}</td>
+      <td>${s.hasPw ? 'নিবন্ধিত' : '<span class="err">নেই</span>'}</td>
+      <td>${s.logins}</td><td>${when(s.lastLogin)}</td><td>${when(s.lastSync)}</td>
+      <td><button data-edit="${esc(s.id)}">এডিট</button> <button data-reset="${esc(s.id)}">রিসেট</button>
+          <button class="danger" data-del="${esc(s.id)}">মুছুন</button></td></tr>`).join('')
+    : '<tr><td colspan="9">কোনো স্টাফ নেই</td></tr>';
+  $('log_rows').innerHTML = j.log.map(r => `<tr><td>${when(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')
+    || '<tr><td colspan="4">লগ খালি</td></tr>';
+  $('gate').hidden = true; $('dash').hidden = false;
+}
+
+// ----- tabs -----
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-v]').forEach(s => s.hidden = s.dataset.v !== b.dataset.t);
+});
+
+// ----- profile -----
+$('p_save').onclick = async () => {
+  try {
+    await api({action: 'admin_profile_set', pw: MPW, name: $('p_name').value.trim(), mobile: $('p_mobile').value.trim(), address: $('p_addr').value.trim()});
+    say('p_msg', '✓ সেভ হয়েছে'); await load();
+  } catch (e) { say('p_msg', '✗ ' + e.message, true); }
+};
+
+// ----- staff: save / edit / delete / reset -----
+$('f_save').onclick = async () => {
+  try {
+    await api({action: 'admin_staff_save', pw: MPW, id: $('f_id').value.trim(), name: $('f_name').value.trim(), div: $('f_div').value.trim(), gmail: $('f_gmail').value.trim()});
+    say('f_msg', '✓ সেভ হয়েছে'); await load();
+  } catch (e) { say('f_msg', '✗ ' + e.message, true); }
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-edit],button[data-reset],button[data-del]');
+  if (!b) return;
+  const id = b.dataset.edit || b.dataset.reset || b.dataset.del;
+  if (b.dataset.edit !== undefined) {
+    const row = [...document.querySelectorAll('#staff_rows tr')].find(r => r.querySelector('b')?.textContent === id);
+    const c = row ? row.querySelectorAll('td') : [];
+    $('f_id').value = id; $('f_name').value = c[1]?.textContent || ''; $('f_div').value = c[2]?.textContent || ''; $('f_gmail').value = c[3]?.textContent || '';
+    return;
+  }
+  if (b.dataset.reset !== undefined) {
+    try {
+      const j = await api({action: 'admin_set', pw: MPW, target: id, newPw: ''});
+      $('reset_out').hidden = false;
+      $('reset_out').textContent = `${id} এর নতুন পাসওয়ার্ড: ${j.pw} (এটি একবারই দেখানো হচ্ছে, স্টাফকে জানিয়ে দিন)`;
+    } catch (err) { alert(err.message); }
+    return;
+  }
+  if (!b.dataset.armed) {
+    b.dataset.armed = '1'; b.textContent = 'নিশ্চিত?';
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'মুছুন'; } }, 3000);
+    return;
+  }
+  try { await api({action: 'admin_staff_delete', pw: MPW, id}); await load(); }
+  catch (err) { alert(err.message); }
+});
+
+// ----- security -----
+$('c_save').onclick = async () => {
+  const p1 = $('c_new').value, p2 = $('c_new2').value;
+  if (p1.length < 8) return say('c_msg', '✗ কমপক্ষে ৮ অক্ষর দিন', true);
+  if (p1 !== p2) return say('c_msg', '✗ দুটি পাসওয়ার্ড মিলছে না', true);
+  try {
+    await api({action: 'admin_change_master', pw: MPW, newPw: p1});
+    MPW = p1; $('c_new').value = ''; $('c_new2').value = '';
+    say('c_msg', '✓ মাস্টার পাসওয়ার্ড বদলানো হয়েছে');
+  } catch (e) { say('c_msg', '✗ ' + e.message, true); }
+};
+</script>
+</body>
+</html>
